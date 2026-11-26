@@ -1,6 +1,7 @@
 """Arigato – Japanisch lesen mit Aligato (Streamlit-Oberfläche).
 
 Starten mit:  streamlit run app.py
+       oder:  python app.py   (bzw. in PyCharm einfach auf den grünen Pfeil ▶)
 
 Diese Datei ist der EINSTIEG: Sie lädt die Inhalte, legt den Zustand an und
 zeigt die passende Seite. Die Seiten selbst stehen im Ordner `seiten/`, die
@@ -38,12 +39,29 @@ Seiten (gespeichert in st.session_state.seite):
 from __future__ import annotations
 
 import random
+import sys
 
 import streamlit as st
 
 from arigato.content import ContentError
 from arigato.storage import SavedData, load_progress
 from arigato.styles import CSS
+
+# ---------------------------------------------------------------------------
+# 0. Selbststart
+#
+# Eine Streamlit-App muss mit „streamlit run app.py“ gestartet werden. Startet
+# man sie wie ein normales Python-Skript („python app.py“ – genau das macht
+# PyCharm beim grünen Pfeil ▶), fehlt der Streamlit-Server, und es erscheint
+# die Warnung „missing ScriptRunContext“.
+# Darum prüfen wir hier: Läuft schon ein Streamlit-Server? Wenn nicht, starten
+# wir ihn selbst – mit genau dieser Datei. Der Browser öffnet sich dann von allein.
+# ---------------------------------------------------------------------------
+if __name__ == "__main__" and not st.runtime.exists():
+    from streamlit.web import cli as streamlit_cli
+
+    sys.argv = ["streamlit", "run", __file__, *sys.argv[1:]]
+    sys.exit(streamlit_cli.main())
 
 st.set_page_config(page_title="Arigato – Japanisch lesen", page_icon="🐊", layout="centered")
 st.markdown(CSS, unsafe_allow_html=True)

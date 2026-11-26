@@ -24,6 +24,10 @@ streamlit run app.py
 
 Die App öffnet sich im Browser unter http://localhost:8501.
 
+Statt `streamlit run app.py` geht auch `python app.py` bzw. in PyCharm der grüne Pfeil ▶:
+`app.py` erkennt, dass kein Streamlit-Server läuft, und startet ihn selbst. (Früher kam
+dabei die Warnung „missing ScriptRunContext“.)
+
 Tests und Codeprüfung (CQ-01, CQ-02):
 
 ```bash
