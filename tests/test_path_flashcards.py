@@ -1,4 +1,4 @@
-"""Tests für Lernpfad und Karteikarten – ohne Oberfläche."""
+"""Tests für Lernpfad, Aligatos Wachstum und Karteikarten – ohne Oberfläche."""
 
 import random
 from pathlib import Path
@@ -8,65 +8,122 @@ import pytest
 from arigato.content import load_course
 from arigato.flashcards import box_counts, next_card, rate_card
 from arigato.learning import Session, WordProgress, choose_next_task
-from arigato.path import FREISCHALT_STUFE, current_lesson, lesson_statuses, unlocked_word_ids
+from arigato.path import (
+    FREISCHALT_STUFE,
+    current_station,
+    reihen_bis,
+    station_statuses,
+    stationen_bis_wachstum,
+    unlocked_word_ids,
+    wachstum,
+)
+from arigato.zeichen import load_alle_zeichensaetze
 
-INHALTE = Path(__file__).parent.parent / "data" / "inhalte.json"
+DATEN = Path(__file__).parent.parent / "data"
 
 
-@pytest.fixture
+@pytest.fixture(scope="module")
 def course():
-    return load_course(INHALTE)
+    return load_course(DATEN)
 
 
-# --- Lernpfad ------------------------------------------------------------------
+@pytest.fixture(scope="module")
+def saetze():
+    return load_alle_zeichensaetze(DATEN)
 
 
-def test_am_anfang_ist_nur_lektion_1_frei(course):
-    status = lesson_statuses(course.lessons, {})
-    assert [s.freigeschaltet for s in status] == [True, False, False, False]
-    assert current_lesson(status).lesson.id == "l1"
+def zustand(course, saetze, fortschritt=None, zeichen=None, tests=None):
+    return station_statuses(course, saetze, fortschritt or {}, zeichen or {}, tests or set())
 
 
-def test_lektion_2_wird_frei_wenn_alle_woerter_sicher(course):
-    l1 = course.lessons[0]
-    progress = {wid: WordProgress(stufe=FREISCHALT_STUFE) for wid in l1.woerter}
-    status = lesson_statuses(course.lessons, progress)
+def alle_zeichen_gelernt(saetze, satz_id, reihen):
+    return {z.zeichen: 2 for z in saetze[satz_id].zeichen_der_reihen(reihen)}
+
+
+# --- Lernpfad ------------------------------------------------------------------------
+
+
+def test_am_anfang_ist_nur_die_erste_station_frei(course, saetze):
+    status = zustand(course, saetze)
+    assert [s.freigeschaltet for s in status[:3]] == [True, False, False]
+    assert current_station(status).station.id == "h-z1"
+
+
+def test_zeichen_station_geschafft_wenn_alle_zeichen_gelernt(course, saetze):
+    zeichen = alle_zeichen_gelernt(saetze, "hiragana", ["a"])
+    status = zustand(course, saetze, zeichen=zeichen)
     assert status[0].abgeschlossen and status[1].freigeschaltet
     assert not status[2].freigeschaltet
-    assert current_lesson(status).lesson.id == "l2"
 
 
-def test_ein_unsicheres_wort_blockiert_die_naechste_lektion(course):
-    l1 = course.lessons[0]
-    progress = {wid: WordProgress(stufe=3) for wid in l1.woerter}
-    progress[l1.woerter[0]] = WordProgress(stufe=FREISCHALT_STUFE - 1)
-    status = lesson_statuses(course.lessons, progress)
-    assert not status[1].freigeschaltet
-    assert status[0].sicher == len(l1.woerter) - 1
+def test_ein_zeichen_in_fach_1_blockiert(course, saetze):
+    zeichen = alle_zeichen_gelernt(saetze, "hiragana", ["a"])
+    zeichen["あ"] = 1
+    status = zustand(course, saetze, zeichen=zeichen)
+    assert not status[0].abgeschlossen and not status[1].freigeschaltet
 
 
-def test_ohne_vorherige_lektion_bleibt_gesperrt(course):
-    # Lektion 2 ist gemeistert, Lektion 1 aber nicht -> Lektion 3 bleibt zu.
-    progress = {wid: WordProgress(stufe=3) for wid in course.lessons[1].woerter}
-    status = lesson_statuses(course.lessons, progress)
-    assert not status[1].freigeschaltet and not status[2].freigeschaltet
+def test_test_station_wird_durch_bestehen_geschafft(course, saetze):
+    zeichen = alle_zeichen_gelernt(saetze, "hiragana", ["a", "ka", "sa", "ta", "na"])
+    ohne = zustand(course, saetze, zeichen=zeichen)
+    mit = zustand(course, saetze, zeichen=zeichen, tests={"h-t1"})
+    index = next(i for i, s in enumerate(ohne) if s.station.id == "h-t1")
+    assert ohne[index].freigeschaltet and not ohne[index].abgeschlossen
+    assert mit[index].abgeschlossen and mit[index + 1].freigeschaltet
 
 
-def test_freigeschaltete_woerter(course):
-    status = lesson_statuses(course.lessons, {})
-    assert unlocked_word_ids(status) == list(course.lessons[0].woerter)
+def test_alte_reihen_werden_weiter_geuebt(course):
+    station = next(s for s in course.stationen if s.id == "h-z3")
+    assert reihen_bis(course.stationen, station) == ["a", "ka", "sa", "ta", "na"]
+    test = next(s for s in course.stationen if s.id == "h-t2")
+    assert reihen_bis(course.stationen, test)[-1] == "wa"
+
+
+def test_wort_station_geschafft_ab_freischaltstufe(course, saetze):
+    station = next(s for s in course.stationen if s.id == "h-w1")
+    fortschritt = {wid: WordProgress(stufe=FREISCHALT_STUFE, gesehen=2) for wid in station.woerter}
+    status = {s.station.id: s for s in zustand(course, saetze, fortschritt=fortschritt)}
+    assert status["h-w1"].abgeschlossen and status["h-w1"].neu == 0
+
+
+def test_freigeschaltete_woerter(course, saetze):
+    # Am Anfang sind nur Zeichen-Stationen offen -> noch keine Wörter
+    assert unlocked_word_ids(zustand(course, saetze)) == []
 
 
 def test_lektion_hat_trotzdem_vier_optionen(course):
-    # Eine Lektion hat nur 3 Wörter – die falschen Optionen kommen aus allen Wörtern.
-    lektion = course.words_of(course.lessons[0])
+    station = next(s for s in course.stationen if s.id == "h-w1")
+    lektion = course.words_of(station)
     t = choose_next_task(
         Session(laenge=6), lektion, {}, random.Random(5), alle_woerter=list(course.words)
     )
-    assert len(t.optionen) == 4 and t.word_id in course.lessons[0].woerter
+    assert len(t.optionen) == 4 and t.word_id in station.woerter
 
 
-# --- Karteikarten ----------------------------------------------------------------
+# --- Aligatos Wachstum ------------------------------------------------------------------
+
+
+def test_aligato_ist_am_anfang_ein_ei(course, saetze):
+    status = zustand(course, saetze)
+    assert wachstum(status) == 0 and stationen_bis_wachstum(status) == 1
+
+
+def test_aligato_waechst_mit_dem_fortschritt(course, saetze):
+    status = zustand(course, saetze, zeichen=alle_zeichen_gelernt(saetze, "hiragana", ["a"]))
+    assert wachstum(status) == 1  # eine Station geschafft -> Baby
+
+
+def test_aligato_ist_reisebereit_wenn_alles_geschafft(course, saetze):
+    fortschritt = {w.id: WordProgress(stufe=4, gesehen=5) for w in course.words}
+    zeichen = {z.zeichen: 3 for satz in saetze.values() for z in satz.alle}
+    tests = {s.id for s in course.stationen if s.typ == "test"}
+    status = zustand(course, saetze, fortschritt, zeichen, tests)
+    assert all(s.abgeschlossen for s in status)
+    assert wachstum(status) == 5 and stationen_bis_wachstum(status) is None
+    assert current_station(status) is None
+
+
+# --- Karteikarten ----------------------------------------------------------------------
 
 
 def test_gewusst_rueckt_vor_nicht_gewusst_faellt_zurueck():

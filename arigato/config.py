@@ -16,20 +16,20 @@ PROJEKT_ORDNER = Path(__file__).resolve().parent.parent
 
 @dataclass(frozen=True)
 class Settings:
-    inhalte_pfad: Path
+    daten_ordner: Path  # Ordner mit allen Inhaltsdateien (Wörter, Zeichen, Pfad, Lexikon)
     fortschritt_pfad: Path
-    sitzungslaenge: int
+    sitzungslaenge: int  # Wort-Aufgaben pro Lektion bzw. gemischter Wiederholung
 
 
 def load_settings() -> Settings:
     """Liest die Einstellungen (mit sinnvollen Standardwerten)."""
-    laenge_text = os.getenv("ARIGATO_SESSION_LENGTH", "8")
+    laenge_text = os.getenv("ARIGATO_SESSION_LENGTH", "10")
     try:
         laenge = max(1, int(laenge_text))
     except ValueError:
-        laenge = 8  # Unsinnige Eingabe -> Standardwert statt Absturz
+        laenge = 10  # Unsinnige Eingabe -> Standardwert statt Absturz
     return Settings(
-        inhalte_pfad=Path(os.getenv("ARIGATO_CONTENT", PROJEKT_ORDNER / "data" / "inhalte.json")),
+        daten_ordner=Path(os.getenv("ARIGATO_DATA", PROJEKT_ORDNER / "data")),
         fortschritt_pfad=Path(
             os.getenv("ARIGATO_SAVE", PROJEKT_ORDNER / "speicher" / "fortschritt.json")
         ),

@@ -1,0 +1,110 @@
+{
+  "_info": {
+    "beschreibung": "Katakana-Silbentabelle. Gleiche Laute wie Hiragana, aber eckigere Formen. Katakana schreibt man vor allem für Fremdwörter (コーヒー = Kaffee), ausländische Namen und Länder (ドイツ) und zur Betonung.",
+    "pruefstatus": "UNGEPRÜFT – Umschrift nach Hepburn. Merkhilfen sind Eselsbrücken des Teams.",
+    "aufbau": "Wie zeichen_hiragana.json."
+  },
+  "reihen": [
+    {"id": "a", "titel": "ア-Reihe (Vokale)", "hinweis": "Gleiche Laute wie あいうえお – nur eckiger geschrieben.", "zeichen": [
+      {"zeichen": "ア", "romaji": "a", "merkhilfe": "Ein Ast, der nach links hängt – „**A**st“."},
+      {"zeichen": "イ", "romaji": "i", "merkhilfe": "Ein Mensch lehnt sich an einen Pfahl: „**I**ch lehne hier.“"},
+      {"zeichen": "ウ", "romaji": "u", "merkhilfe": "Wie う, aber eckig – ein Haus mit Schornstein, in dem ein **U**hu wohnt."},
+      {"zeichen": "エ", "romaji": "e", "merkhilfe": "Sieht aus wie ein Stahlträger im **E**isenwerk."},
+      {"zeichen": "オ", "romaji": "o", "merkhilfe": "Ein Kreuz mit Schrägstrich – ein **O**pernsänger breitet die Arme aus."}
+    ]},
+    {"id": "ka", "titel": "カ-Reihe (k)", "zeichen": [
+      {"zeichen": "カ", "romaji": "ka", "merkhilfe": "Fast wie か, nur ohne den kleinen Strich rechts – **ka**."},
+      {"zeichen": "キ", "romaji": "ki", "merkhilfe": "Wie き ohne Schleife unten – ein Schlüssel (key) mit zwei Bärten: **ki**."},
+      {"zeichen": "ク", "romaji": "ku", "merkhilfe": "Ein eckiger Schnabel, der „**Ku**ckuck“ ruft."},
+      {"zeichen": "ケ", "romaji": "ke", "merkhilfe": "Wie ein **Ke**il, der schräg im Holz steckt."},
+      {"zeichen": "コ", "romaji": "ko", "merkhilfe": "Eine eckige Ecke – wie die Ecke einer **Ko**mmode."}
+    ]},
+    {"id": "sa", "titel": "サ-Reihe (s)", "hinweis": "Achtung: シ (shi) und ツ (tsu) sehen sich sehr ähnlich – siehe Merkhilfen.", "zeichen": [
+      {"zeichen": "サ", "romaji": "sa", "merkhilfe": "Wie さ in eckig: zwei Stangen mit Querbalken – ein **Sa**ttelgestell."},
+      {"zeichen": "シ", "romaji": "shi", "alternativen": ["si"], "merkhilfe": "Zwei Tropfen LINKS, der lange Strich geht von unten nach oben – ein **Schi**fahrer, der nach oben schaut. (Gegenstück: ツ)"},
+      {"zeichen": "ス", "romaji": "su", "merkhilfe": "Ein Mensch im breitbeinigen **Su**mo-Schritt."},
+      {"zeichen": "セ", "romaji": "se", "merkhilfe": "Wie せ, nur eckiger – ein **Se**ssel von der Seite."},
+      {"zeichen": "ソ", "romaji": "so", "merkhilfe": "Zwei Striche, der lange von OBEN nach unten – wie eine Nadel beim **So**ckenstopfen. (Gegenstück: ン)"}
+    ]},
+    {"id": "ta", "titel": "タ-Reihe (t)", "zeichen": [
+      {"zeichen": "タ", "romaji": "ta", "merkhilfe": "Wie ク mit einem Extra-Strich innen – ein **Ta**schenmesser."},
+      {"zeichen": "チ", "romaji": "chi", "alternativen": ["ti"], "merkhilfe": "Ein T mit Hut obendrauf – und dann: „Ha**tschi**!“"},
+      {"zeichen": "ツ", "romaji": "tsu", "alternativen": ["tu"], "merkhilfe": "Zwei Tropfen OBEN, der lange Strich fällt von oben – ein **Tsu**nami, der herabstürzt. (Gegenstück: シ)"},
+      {"zeichen": "テ", "romaji": "te", "merkhilfe": "Wie て in eckig – ein **Te**lefonmast mit zwei Drähten."},
+      {"zeichen": "ト", "romaji": "to", "merkhilfe": "Ein Pfosten mit kleinem Abzweig – ein **To**rpfosten."}
+    ]},
+    {"id": "na", "titel": "ナ-Reihe (n)", "zeichen": [
+      {"zeichen": "ナ", "romaji": "na", "merkhilfe": "Ein schiefes Kreuz – eine **Na**del, die im Stoff steckt."},
+      {"zeichen": "ニ", "romaji": "ni", "merkhilfe": "Zwei Striche – genau wie das Kanji 二 (zwei), gesprochen **ni**!"},
+      {"zeichen": "ヌ", "romaji": "nu", "merkhilfe": "Wie ス mit einem Extra-Strich – **Nu**deln hängen über einem Stäbchen."},
+      {"zeichen": "ネ", "romaji": "ne", "merkhilfe": "Eine Figur mit Hut auf einem Pfosten – eine Katze (**ne**ko) auf dem Zaun."},
+      {"zeichen": "ノ", "romaji": "no", "merkhilfe": "Ein einziger Schrägstrich – wie ein Durchstreichen: „**No**!“"}
+    ]},
+    {"id": "ha", "titel": "ハ-Reihe (h)", "hinweis": "ヘ (he) sieht in Hiragana und Katakana fast gleich aus.", "zeichen": [
+      {"zeichen": "ハ", "romaji": "ha", "merkhilfe": "Zwei Striche wie ein lachender Mund: „**Ha** ha!“"},
+      {"zeichen": "ヒ", "romaji": "hi", "merkhilfe": "Wie ひ, nur eckig – ein kicherndes „**Hi** hi“ von der Seite."},
+      {"zeichen": "フ", "romaji": "fu", "alternativen": ["hu"], "merkhilfe": "Ein Haken wie der Berg **Fu**ji, dem die Spitze fehlt."},
+      {"zeichen": "ヘ", "romaji": "he", "merkhilfe": "Genau wie へ – ein kleiner Hügel: „**He**, bergauf!“"},
+      {"zeichen": "ホ", "romaji": "ho", "merkhilfe": "Ein Kreuz mit zwei Beinchen – ein Weihnachtsbaum: „**Ho** ho ho!“"}
+    ]},
+    {"id": "ma", "titel": "マ-Reihe (m)", "zeichen": [
+      {"zeichen": "マ", "romaji": "ma", "merkhilfe": "Ein kleines Dreieck-Fähnchen an einem **Ma**st."},
+      {"zeichen": "ミ", "romaji": "mi", "merkhilfe": "Drei Striche – drei heißt auf Japanisch auch „**mi**ttsu“."},
+      {"zeichen": "ム", "romaji": "mu", "merkhilfe": "Ein Bein mit Knie – eine Kuh, die sich hinlegt: „**Muh**!“"},
+      {"zeichen": "メ", "romaji": "me", "merkhilfe": "Ein X – wie ein zugekniffenes Auge (**me** = Auge)."},
+      {"zeichen": "モ", "romaji": "mo", "merkhilfe": "Wie も, nur eckig – eine **Mo**hrrübe mit zwei Blättern."}
+    ]},
+    {"id": "ya", "titel": "ヤ-Reihe (y)", "zeichen": [
+      {"zeichen": "ヤ", "romaji": "ya", "merkhilfe": "Wie や, nur eckig – ein **Ya**k mit Horn."},
+      {"zeichen": "ユ", "romaji": "yu", "merkhilfe": "Ein eckiger Haken wie ein **U**-Rohr: „**yu**“."},
+      {"zeichen": "ヨ", "romaji": "yo", "merkhilfe": "Ein rückwärts geschriebenes E, das „**Yo**!“ ruft."}
+    ]},
+    {"id": "ra", "titel": "ラ-Reihe (r)", "zeichen": [
+      {"zeichen": "ラ", "romaji": "ra", "merkhilfe": "Ein Strich über einem Haken – wie ら, nur eckig: ein **Ra**be."},
+      {"zeichen": "リ", "romaji": "ri", "merkhilfe": "Wie り – zwei Flüsse (englisch „river“): **ri**."},
+      {"zeichen": "ル", "romaji": "ru", "merkhilfe": "Zwei Stützen, eine mit Knick – eine **Ru**tsche."},
+      {"zeichen": "レ", "romaji": "re", "merkhilfe": "Ein Bein, das beim **Re**nnen nach vorn kickt."},
+      {"zeichen": "ロ", "romaji": "ro", "merkhilfe": "Ein Quadrat – ein **Ro**boterkopf. (Nicht verwechseln mit dem Kanji 口 „Mund“ – das ist etwas größer.)"}
+    ]},
+    {"id": "wa", "titel": "ワ-Reihe + ン", "hinweis": "ヲ kommt in Katakana fast nie vor. Wichtig ist der Unterschied ソ (so) und ン (n).", "zeichen": [
+      {"zeichen": "ワ", "romaji": "wa", "merkhilfe": "Ein Haken mit Dach – wie ein **Wa**schbecken von der Seite."},
+      {"zeichen": "ヲ", "romaji": "wo", "alternativen": ["o"], "merkhilfe": "Wie フ mit Querstrich – sehr selten, gesprochen „o“."},
+      {"zeichen": "ン", "romaji": "n", "merkhilfe": "Der lange Strich geht von UNTEN nach oben – wie ein **n**ach oben gezogener Haken. (Gegenstück: ソ)"}
+    ]},
+    {"id": "ga", "titel": "ガ-Reihe (g)", "zusatz": true, "hinweis": "Tenten ゛ funktioniert genau wie bei Hiragana: k → g.", "zeichen": [
+      {"zeichen": "ガ", "romaji": "ga", "merkhilfe": "カ + ゛ → **ga**"},
+      {"zeichen": "ギ", "romaji": "gi", "merkhilfe": "キ + ゛ → **gi**"},
+      {"zeichen": "グ", "romaji": "gu", "merkhilfe": "ク + ゛ → **gu**"},
+      {"zeichen": "ゲ", "romaji": "ge", "merkhilfe": "ケ + ゛ → **ge**"},
+      {"zeichen": "ゴ", "romaji": "go", "merkhilfe": "コ + ゛ → **go**"}
+    ]},
+    {"id": "za", "titel": "ザ-Reihe (z)", "zusatz": true, "zeichen": [
+      {"zeichen": "ザ", "romaji": "za", "merkhilfe": "サ + ゛ → **za**"},
+      {"zeichen": "ジ", "romaji": "ji", "alternativen": ["zi"], "merkhilfe": "シ + ゛ → **ji**"},
+      {"zeichen": "ズ", "romaji": "zu", "merkhilfe": "ス + ゛ → **zu**"},
+      {"zeichen": "ゼ", "romaji": "ze", "merkhilfe": "セ + ゛ → **ze**"},
+      {"zeichen": "ゾ", "romaji": "zo", "merkhilfe": "ソ + ゛ → **zo**"}
+    ]},
+    {"id": "da", "titel": "ダ-Reihe (d)", "zusatz": true, "hinweis": "ヂ und ヅ sind sehr selten.", "zeichen": [
+      {"zeichen": "ダ", "romaji": "da", "merkhilfe": "タ + ゛ → **da**"},
+      {"zeichen": "ヂ", "romaji": "ji", "alternativen": ["di", "zi"], "merkhilfe": "チ + ゛ → **ji** (selten)"},
+      {"zeichen": "ヅ", "romaji": "zu", "alternativen": ["du"], "merkhilfe": "ツ + ゛ → **zu** (selten)"},
+      {"zeichen": "デ", "romaji": "de", "merkhilfe": "テ + ゛ → **de**"},
+      {"zeichen": "ド", "romaji": "do", "merkhilfe": "ト + ゛ → **do**"}
+    ]},
+    {"id": "ba", "titel": "バ-Reihe (b)", "zusatz": true, "zeichen": [
+      {"zeichen": "バ", "romaji": "ba", "merkhilfe": "ハ + ゛ → **ba**"},
+      {"zeichen": "ビ", "romaji": "bi", "merkhilfe": "ヒ + ゛ → **bi**"},
+      {"zeichen": "ブ", "romaji": "bu", "merkhilfe": "フ + ゛ → **bu**"},
+      {"zeichen": "ベ", "romaji": "be", "merkhilfe": "ヘ + ゛ → **be**"},
+      {"zeichen": "ボ", "romaji": "bo", "merkhilfe": "ホ + ゛ → **bo**"}
+    ]},
+    {"id": "pa", "titel": "パ-Reihe (p)", "zusatz": true, "zeichen": [
+      {"zeichen": "パ", "romaji": "pa", "merkhilfe": "ハ + ゜ → **pa**"},
+      {"zeichen": "ピ", "romaji": "pi", "merkhilfe": "ヒ + ゜ → **pi**"},
+      {"zeichen": "プ", "romaji": "pu", "merkhilfe": "フ + ゜ → **pu**"},
+      {"zeichen": "ペ", "romaji": "pe", "merkhilfe": "ヘ + ゜ → **pe**"},
+      {"zeichen": "ポ", "romaji": "po", "merkhilfe": "ホ + ゜ → **po**"}
+    ]}
+  ]
+}

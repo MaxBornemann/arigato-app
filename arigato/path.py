@@ -1,17 +1,27 @@
-"""Lernpfad: In welcher Reihenfolge werden Lektionen freigeschaltet?
+"""Lernpfad: Welche Station ist freigeschaltet, welche geschafft?
+
+Aufbau des Pfads (steht in data/pfad.json):
+    Kapitel 1: Hiragana – erst die Grundzeichen Reihe für Reihe (mit Tests),
+               dann Hiragana-Wörter
+    Kapitel 2: Katakana – genauso
+    Kapitel 3: Kanji – immer erst eine Kanji-Gruppe, dann Wörter damit
+    Kapitel 4: Alltagssituationen – alle Schriften gemischt
 
 Freischalt-Regel (bitte so im Bericht dokumentieren):
-    - Lektion 1 ist immer offen.
-    - Eine Lektion gilt als ABGESCHLOSSEN, wenn ALLE ihre Wörter mindestens
-      die Hilfestufe FREISCHALT_STUFE (= 2, „Auf Abruf“) erreicht haben.
-      Das heißt: Die Person liest jedes Wort ohne dauerhaft sichtbare
-      Furigana oder Romaji.
-    - Die nächste Lektion wird frei, sobald die vorherige abgeschlossen ist.
+    - Die Stationen werden NACHEINANDER freigeschaltet: Eine Station ist
+      offen, wenn alle Stationen davor geschafft sind. Die erste ist immer offen.
+    - Eine Station ist GESCHAFFT, wenn …
+        zeichen: alle Zeichen ihrer neuen Reihen „gelernt“ sind (mindestens Fach 2),
+        test:    der Test einmal bestanden wurde (mindestens 80 %),
+        woerter: alle Wörter mindestens die Hilfestufe FREISCHALT_STUFE
+                 (= 2, „Auf Abruf“) erreicht haben.
 
-Warum Stufe 2 und nicht 3? Stufe 3 („Ohne Hilfe“) verlangt mehrere richtige
-Antworten hintereinander. Für Anfänger*innen würde der Pfad dann sehr lange
-blockieren. Bei Stufe 2 liest man die Wörter schon ohne feste Hilfe, kann
-aber bei Bedarf noch nachsehen. Die Zahl ist in einer Konstante änderbar.
+Warum Stufe 2 und nicht 3 oder 4? Die höheren Stufen verlangen mehrere
+richtige Antworten hintereinander. Für Anfänger*innen würde der Pfad dann sehr
+lange blockieren. Bei Stufe 2 liest man die Wörter schon ohne feste Hilfe.
+
+Wie bisher wird der Zustand jedes Mal aus dem Fortschritt BERECHNET und nie
+extra gespeichert. So können Pfad und Fortschritt nie widersprüchlich sein.
 
 Das Modul benutzt kein Streamlit und ist daher direkt testbar.
 """
@@ -20,63 +30,94 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from arigato.content import Lesson
+from arigato.content import STATION_WOERTER, STATION_ZEICHEN, Course, Station
 from arigato.learning import WordProgress
+from arigato.zeichen import ZeichenSatz, ist_gelernt
 
 FREISCHALT_STUFE = 2
 
+# Aligatos Wachstumsstufen (Anteil geschaffter Stationen -> Stufe)
+WACHSTUM_NAMEN = ("Ei", "Baby", "Kind", "Jugendlich", "Erwachsen", "Reisebereit")
+WACHSTUM_GRENZEN = (0.0, 0.15, 0.35, 0.6, 1.0)  # ab diesem Anteil: Stufe 1, 2, 3, 4, 5
+
 
 @dataclass(frozen=True)
-class LessonStatus:
-    """Zustand einer Lektion im Pfad (wird jedes Mal neu berechnet, nie gespeichert)."""
+class StationStatus:
+    """Zustand einer Station (wird jedes Mal neu berechnet, nie gespeichert)."""
 
-    lesson: Lesson
+    station: Station
     freigeschaltet: bool
     abgeschlossen: bool
-    sicher: int  # Anzahl Wörter mit Stufe >= FREISCHALT_STUFE
+    erledigt: int  # z. B. gelernte Zeichen oder sichere Wörter
     gesamt: int
+    neu: int = 0  # noch nie geübte Wörter/Zeichen
 
     @property
     def anteil(self) -> float:
-        """Fortschritt der Lektion zwischen 0.0 und 1.0."""
-        return self.sicher / self.gesamt if self.gesamt else 0.0
+        """Fortschritt der Station zwischen 0.0 und 1.0."""
+        return self.erledigt / self.gesamt if self.gesamt else 0.0
 
 
-def lesson_statuses(
-    lessons: tuple[Lesson, ...] | list[Lesson], progress: dict[str, WordProgress]
-) -> list[LessonStatus]:
-    """Berechnet den Zustand aller Lektionen in Pfad-Reihenfolge.
+def reihen_bis(stationen: list[Station], station: Station) -> list[str]:
+    """Alle Zeichen-Reihen desselben Satzes, die bis zu dieser Station dran waren.
 
-    Der Zustand wird aus dem gespeicherten Wort-Fortschritt ABGELEITET.
-    Wir speichern also nicht extra „Lektion 2 ist frei“, sondern rechnen
-    es jedes Mal aus. So können Pfad und Fortschritt nie widersprüchlich sein.
+    Bei einer Zeichen-Station sind ihre eigenen Reihen dabei, bei einem Test
+    alle Reihen der Zeichen-Stationen davor. So werden alte Reihen weiter geübt.
     """
-    ergebnis: list[LessonStatus] = []
-    vorherige_fertig = True  # Lektion 1 ist immer offen
-    for lesson in lessons:
-        sicher = sum(
-            1
-            for wid in lesson.woerter
-            if progress.get(wid, WordProgress()).stufe >= FREISCHALT_STUFE
-        )
-        abgeschlossen = sicher == len(lesson.woerter)
+    reihen: list[str] = []
+    for s in stationen:
+        if s.typ == STATION_ZEICHEN and s.satz == station.satz:
+            reihen.extend(r for r in s.reihen if r not in reihen)
+        if s.id == station.id:
+            break
+    return reihen
+
+
+def station_statuses(
+    course: Course,
+    saetze: dict[str, ZeichenSatz],
+    fortschritt: dict[str, WordProgress],
+    zeichen_faecher: dict[str, int],
+    bestandene_tests: set[str],
+) -> list[StationStatus]:
+    """Berechnet den Zustand aller Stationen in Pfad-Reihenfolge."""
+    stationen = course.stationen
+    ergebnis: list[StationStatus] = []
+    bisher_alles_geschafft = True  # die erste Station ist immer offen
+    for station in stationen:
+        if station.typ == STATION_WOERTER:
+            stufen = [fortschritt.get(wid, WordProgress()) for wid in station.woerter]
+            erledigt = sum(1 for wp in stufen if wp.stufe >= FREISCHALT_STUFE)
+            gesamt = len(stufen)
+            neu = sum(1 for wp in stufen if wp.gesehen == 0)
+            geschafft = erledigt == gesamt
+        elif station.typ == STATION_ZEICHEN:
+            zeichen = saetze[station.satz].zeichen_der_reihen(station.reihen)
+            erledigt = sum(1 for z in zeichen if ist_gelernt(zeichen_faecher, z.zeichen))
+            gesamt = len(zeichen)
+            neu = sum(1 for z in zeichen if z.zeichen not in zeichen_faecher)
+            geschafft = erledigt == gesamt
+        else:  # STATION_TEST
+            geschafft = station.id in bestandene_tests
+            erledigt, gesamt, neu = int(geschafft), 1, 0
         ergebnis.append(
-            LessonStatus(
-                lesson=lesson,
-                freigeschaltet=vorherige_fertig,
-                abgeschlossen=abgeschlossen,
-                sicher=sicher,
-                gesamt=len(lesson.woerter),
+            StationStatus(
+                station=station,
+                freigeschaltet=bisher_alles_geschafft,
+                abgeschlossen=geschafft,
+                erledigt=erledigt,
+                gesamt=gesamt,
+                neu=neu,
             )
         )
-        vorherige_fertig = vorherige_fertig and abgeschlossen
+        bisher_alles_geschafft = bisher_alles_geschafft and geschafft
     return ergebnis
 
 
-def current_lesson(statuses: list[LessonStatus]) -> LessonStatus | None:
-    """Die empfohlene nächste Lektion: die erste freie, noch nicht abgeschlossene.
+def current_station(statuses: list[StationStatus]) -> StationStatus | None:
+    """Die empfohlene nächste Station: die erste freie, noch nicht geschaffte.
 
-    Gibt None zurück, wenn alles abgeschlossen ist.
+    Gibt None zurück, wenn alles geschafft ist.
     """
     for status in statuses:
         if status.freigeschaltet and not status.abgeschlossen:
@@ -84,6 +125,43 @@ def current_lesson(statuses: list[LessonStatus]) -> LessonStatus | None:
     return None
 
 
-def unlocked_word_ids(statuses: list[LessonStatus]) -> list[str]:
-    """Alle Wort-IDs aus freigeschalteten Lektionen (für Karteikarten und Mix)."""
-    return [wid for s in statuses if s.freigeschaltet for wid in s.lesson.woerter]
+def unlocked_word_ids(statuses: list[StationStatus]) -> list[str]:
+    """Alle Wort-IDs aus freigeschalteten Wort-Stationen (für Karteikarten, Memory, Mix)."""
+    return [
+        wid
+        for s in statuses
+        if s.freigeschaltet and s.station.typ == STATION_WOERTER
+        for wid in s.station.woerter
+    ]
+
+
+def wachstum(statuses: list[StationStatus]) -> int:
+    """Aligatos Wachstumsstufe 0–5 aus dem Anteil geschaffter Stationen.
+
+    0 = Ei (noch keine Station geschafft) … 5 = Reisebereit (alles geschafft).
+    """
+    if not statuses:
+        return 0
+    geschafft = sum(1 for s in statuses if s.abgeschlossen)
+    if geschafft == 0:
+        return 0
+    anteil = geschafft / len(statuses)
+    stufe = 0
+    for i, grenze in enumerate(WACHSTUM_GRENZEN, start=1):
+        if anteil >= grenze:
+            stufe = i
+    return stufe
+
+
+def stationen_bis_wachstum(statuses: list[StationStatus]) -> int | None:
+    """Wie viele Stationen fehlen noch bis zur nächsten Wachstumsstufe? (None = ausgewachsen)"""
+    stufe = wachstum(statuses)
+    if stufe >= len(WACHSTUM_NAMEN) - 1:
+        return None
+    gesamt = len(statuses)
+    geschafft = sum(1 for s in statuses if s.abgeschlossen)
+    if stufe == 0:
+        return 1
+    grenze = WACHSTUM_GRENZEN[stufe]  # Grenze der NÄCHSTEN Stufe
+    benoetigt = -(-grenze * gesamt // 1)  # aufrunden
+    return max(1, int(benoetigt) - geschafft)

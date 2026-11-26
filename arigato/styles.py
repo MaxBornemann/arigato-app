@@ -70,7 +70,7 @@ html, body, [class*="css"], .stMarkdown, .stButton button, .stRadio label {
 
 /* Ari mit Sprechblase */
 .ari-zeile { display: flex; align-items: center; gap: 1rem; margin: .6rem 0; }
-.ari { flex-shrink: 0; filter: drop-shadow(0 6px 10px rgba(0,0,0,.08)); }
+.aligato { flex-shrink: 0; filter: drop-shadow(0 6px 10px rgba(0,0,0,.08)); }
 .blase {
   position: relative; background: #fff; border-radius: 22px; padding: 1rem 1.2rem;
   border: 2px solid #F1E8DA; flex: 1;
@@ -81,7 +81,81 @@ html, body, [class*="css"], .stMarkdown, .stButton button, .stRadio label {
 }
 .blase-froh { border-color: #BFE3A8; background: #F5FBEF; }
 .blase-traurig { border-color: #F6C1C8; background: #FFF6F7; }
-.blase-denkt { border-color: #F5DFA8; background: #FFFBEF; }
+.blase-denkt, .blase-wartet { border-color: #F5DFA8; background: #FFFBEF; }
+.blase-krank { border-color: #B9D4E6; background: #F3F9FD; }
+.blase-abgereist { border-color: #E8DCCB; background: #FFFDF5; }
+
+/* Aligato-Karte in der Seitenleiste */
+.aligato-karte {
+  background: #fff; border: 2px solid #F1E8DA; border-radius: 20px; padding: .6rem .8rem;
+  text-align: center; margin-bottom: .6rem;
+}
+.aligato-karte.krank { border-color: #B9D4E6; background: #F3F9FD; }
+.aligato-karte.abgereist { border-color: #E8DCCB; background: #FFFDF5; }
+.aligato-name { font-weight: 800; font-size: 1.05rem; }
+.aligato-stufe { font-size: .8rem; color: var(--gruen); font-weight: 700; }
+.aligato-text { font-size: .82rem; color: var(--tinte); margin-top: .2rem; line-height: 1.35; }
+.aligato-wachstum { font-size: .75rem; color: var(--grau); margin-top: .25rem; }
+
+/* Einführung beim ersten Start */
+.schrift-vergleich { display: flex; gap: .6rem; flex-wrap: wrap; margin: .6rem 0 1rem; }
+.schrift-box {
+  flex: 1; min-width: 150px; background: #fff; border: 2px solid #F1E8DA; border-radius: 18px;
+  padding: .8rem 1rem;
+}
+.schrift-box .gross { font-family: 'Noto Sans JP', sans-serif; font-size: 2rem; }
+.schrift-box b { display: block; margin-top: .2rem; }
+.schrift-box small { color: var(--grau); }
+.beispiel-satz { font-family: 'Noto Sans JP', sans-serif; font-size: 2rem; text-align: center;
+  background: #fff; border-radius: 18px; padding: .6rem; border: 2px solid #F1E8DA; }
+.s-kanji { color: #D7263D; } .s-hira { color: #2F6B2F; } .s-kata { color: #2E6FB7; }
+
+/* Kapitel im Lernpfad */
+.kapitel-kopf {
+  display: flex; align-items: center; gap: .8rem; margin: 1.2rem 0 .4rem;
+  background: #fff; border: 2px solid #F1E8DA; border-radius: 18px; padding: .6rem 1rem;
+}
+.kapitel-symbol { font-family: 'Noto Sans JP', sans-serif; font-size: 2rem; color: var(--rot); }
+.kapitel-titel { font-weight: 800; font-size: 1.15rem; }
+.kapitel-text { color: var(--grau); font-size: .88rem; }
+
+/* Zeichenblöcke: die Knöpfe heißen "blk_…" (siehe app.py) */
+.bloecke-anzeige {
+  font-family: 'Noto Sans JP', sans-serif; font-size: 3rem; text-align: center; min-height: 4.6rem;
+  background: var(--papier); border: 3px dashed #E8DCCB; border-radius: 18px; margin: .4rem 0 .6rem;
+  letter-spacing: .08em;
+}
+.bloecke-leer { color: #D9CDBB; }
+[class*="st-key-blk_"] button p { font-family: 'Noto Sans JP', sans-serif; font-size: 1.6rem; }
+[class*="st-key-blk_"] button { min-height: 64px; border-radius: 16px; }
+
+/* Dialog */
+.dialog { background: #fff; border: 2px solid #F1E8DA; border-radius: 24px; padding: 1rem 1.2rem;
+  margin: .6rem 0 1rem; }
+.dialog-titel { font-weight: 800; font-size: 1.1rem; margin-bottom: .6rem; }
+.dialog-zeile { display: flex; gap: .6rem; align-items: flex-start; margin: .45rem 0; }
+.dialog-zeile.du { flex-direction: row-reverse; }
+.dialog-wer { font-size: .75rem; font-weight: 800; color: var(--grau); min-width: 4.5rem;
+  padding-top: .55rem; text-align: center; }
+.dialog-blase {
+  background: var(--papier); border-radius: 16px; padding: .45rem .8rem; max-width: 78%;
+}
+.dialog-zeile.du .dialog-blase { background: var(--gruen-hell); }
+.dialog-jp { font-family: 'Noto Sans JP', sans-serif; font-size: 1.35rem; line-height: 2.1; }
+.dialog-jp rt { font-size: .5em; color: var(--rot); }
+.dialog-de { font-size: .85rem; color: var(--grau); }
+.luecke { background: #FFF3C4; border-bottom: 3px solid #F2B705; padding: 0 .25em;
+  border-radius: 6px; font-weight: 700; }
+.luecke.ok { background: var(--gruen-hell); border-color: var(--gruen); }
+.luecke.falsch { background: #FFE3E6; border-color: var(--rot); }
+
+/* Wortschatz */
+.wort-karte { background: #fff; border: 2px solid #F1E8DA; border-radius: 18px;
+  padding: .8rem 1rem; margin: .4rem 0; }
+.wort-karte .jp { font-family: 'Noto Sans JP', sans-serif; font-size: 2.2rem; }
+.wort-karte rt { font-size: .4em; color: var(--rot); }
+.kana-kachel.breit { width: 96px; }
+.kana-kachel.breit .kana-romaji { font-size: .7rem; line-height: 1.2; }
 .blase-titel { font-weight: 800; font-size: 1.15rem; margin-bottom: .2rem; }
 .blase-text { font-size: 1rem; line-height: 1.55; }
 
@@ -156,5 +230,98 @@ div[role="radiogroup"] label:hover { border-color: var(--gruen); }
 .pfad-linie { width: 6px; height: 26px; background: #E9E2D6; border-radius: 3px; margin: 0 auto; }
 .pfad-titel { font-weight: 800; font-size: 1.15rem; margin-top: .6rem; }
 .pfad-text { color: var(--grau); font-size: .92rem; }
+.pfad-neu { color: #B7791F; font-weight: 800; font-size: .85rem; }
+.schrift-titel { font-weight: 800; font-size: 1.25rem; margin: 1.2rem 0 .3rem; }
+.schrift-titel .jp {
+  font-family: 'Noto Sans JP', sans-serif; color: var(--rot); margin-right: .3rem;
+}
+
+/* Romaji über Kana-Wörtern (Stufe „Furigana“ bei Hiragana/Katakana) */
+.satz rt.rt-romaji { font-family: 'M PLUS Rounded 1c', sans-serif; font-style: italic; }
+
+/* NEUE Wörter und Zeichen deutlich markieren (goldener Rahmen + Abzeichen) */
+.neu-badge {
+  display: inline-block; font-size: .8rem; font-weight: 800; letter-spacing: .05em;
+  padding: .2rem .75rem; border-radius: 999px; color: #7A4B00;
+  background: linear-gradient(90deg, #FFE08A, #FFC94D); box-shadow: 0 2px 0 #E0A92E;
+}
+.badge.neu { background: linear-gradient(90deg, #FFE08A, #FFC94D); color: #7A4B00; }
+.aufgabe.neu, .karteikarte.neu, .kana-karte.neu {
+  border: 3px solid #F2B705; box-shadow: 0 0 0 6px #FFF3C4, 0 8px 30px rgba(80, 60, 30, .08);
+}
+.neu-pille {
+  font-size: .68rem; font-weight: 800; color: #7A4B00; background: #FFE08A;
+  border-radius: 999px; padding: .05rem .45rem; margin-left: .3rem; vertical-align: middle;
+}
+.karte-kopf { display: flex; gap: .6rem; justify-content: center; align-items: center; }
+
+/* Lernstreak */
+.streak {
+  display: flex; align-items: center; gap: .6rem; background: #fff;
+  border: 2px solid #F1E8DA; border-radius: 16px; padding: .5rem .8rem; margin: .4rem 0 .8rem;
+}
+.streak.aktiv { border-color: #FFC94D; background: #FFFBEF; }
+.streak-flamme { font-size: 1.8rem; filter: grayscale(.6); }
+.streak.aktiv .streak-flamme { filter: none; }
+.streak-text { font-size: 1rem; }
+.streak-zusatz { font-size: .78rem; color: var(--grau); }
+
+/* Eigene Tabellen und Balkendiagramme (ohne pandas, siehe render.py) */
+.tabelle {
+  width: 100%; border-collapse: separate; border-spacing: 0; background: #fff;
+  border: 2px solid #F1E8DA; border-radius: 16px; overflow: hidden; margin: .3rem 0 1rem;
+}
+.tabelle th { background: #F3EBDD; text-align: left; padding: .45rem .7rem; font-size: .85rem; }
+.tabelle td { padding: .4rem .7rem; border-top: 1px solid #F1E8DA; font-size: .95rem; }
+.balken-diagramm { margin: .3rem 0 1rem; }
+.balken-zeile { display: flex; align-items: center; gap: .6rem; margin: .25rem 0; }
+.balken-name { width: 9.5rem; flex-shrink: 0; font-size: .88rem; }
+.balken-spur { flex: 1; background: #F1E8DA; border-radius: 999px; height: 14px; }
+.balken { height: 14px; border-radius: 999px; }
+.balken-wert { width: 2rem; text-align: right; font-weight: 800; font-size: .9rem; }
+
+/* Hiragana-Tabelle */
+.kana-zeile { display: flex; gap: .45rem; flex-wrap: wrap; margin: .2rem 0 .6rem; }
+.kana-kachel {
+  width: 64px; text-align: center; border-radius: 14px; padding: .3rem 0;
+  border: 2px solid #F1E8DA; background: #fff;
+}
+.kana-zeichen { font-family: 'Noto Sans JP', sans-serif; font-size: 1.8rem; line-height: 1.3; }
+.kana-romaji { font-size: .8rem; color: var(--grau); }
+.kana-neu { background: #fff; }
+.kana-lernen { background: #FFF6D6; border-color: #F5DFA8; }
+.kana-sicher { background: var(--gruen-hell); border-color: #BFE3A8; }
+.kana-legende { font-size: .8rem; color: var(--grau); margin-bottom: .6rem; }
+.kana-legende span { display: inline-block; width: 12px; height: 12px; border-radius: 4px;
+  margin: 0 .25rem 0 .8rem; vertical-align: middle; border: 2px solid #F1E8DA; }
+
+/* Hiragana-Aufgabe */
+.kana-karte {
+  background: #fff; border-radius: 28px; padding: 1.4rem 1.5rem; text-align: center;
+  border: 2px solid #F1E8DA; margin: .6rem 0 1rem;
+  box-shadow: 0 8px 30px rgba(80, 60, 30, .08);
+}
+.kana-gross { font-family: 'Noto Sans JP', sans-serif; font-size: 6rem; line-height: 1.3; }
+.kana-gross.latein {
+  font-family: 'M PLUS Rounded 1c', sans-serif; font-size: 4rem; font-weight: 800;
+}
+.kana-unter { font-size: 1.05rem; color: var(--tinte); margin-top: .2rem; }
+
+/* Memory: die Knöpfe sind die Karten. Streamlit gibt jedem Element mit
+   key="mem_…" die CSS-Klasse "st-key-mem_…" – darüber gestalten wir sie. */
+[class*="st-key-mem_"] button {
+  min-height: 96px; border-radius: 18px; background: #fff;
+  border: 2px solid #E8DCCB; box-shadow: 0 5px 0 #E8DCCB;
+}
+[class*="st-key-mem_"] button p { font-size: 1.35rem; font-weight: 800; }
+[class*="st-key-mem_"][class*="_zu"] button { background: var(--gruen); border-color: var(--gruen);
+  box-shadow: 0 5px 0 #3B7A3B; }
+[class*="st-key-mem_"][class*="_zu"] button p { font-size: 2rem; }
+[class*="st-key-mem_"][class*="_offen"] button { border-color: #F2B705; background: #FFFBEF; }
+[class*="st-key-mem_"][class*="_falsch"] button { border-color: var(--rot); background: #FFF6F7; }
+[class*="st-key-mem_"][class*="_gefunden"] button {
+  border-color: #BFE3A8; background: var(--gruen-hell); box-shadow: none; opacity: .85;
+}
+[class*="st-key-mem_"][class*="_seitejp"] button p { font-family: 'Noto Sans JP', sans-serif; }
 </style>
 """

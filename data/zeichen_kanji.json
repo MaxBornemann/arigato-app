@@ -1,0 +1,130 @@
+{
+  "_info": {
+    "beschreibung": "Wichtige Kanji für Japan-Reisende, in Themengruppen. Jedes Kanji hat eine Bedeutung und meist mehrere Lesungen.",
+    "pruefstatus": "UNGEPRÜFT – Bedeutungen sind vereinfacht. Merkhilfen sind Eselsbrücken, keine wissenschaftlichen Herleitungen.",
+    "aufbau": "'bedeutung' ist die Antwort in Übungen. 'lesungen': On-Lesung in Katakana (aus dem Chinesischen) / Kun-Lesung in Hiragana (japanisch)."
+  },
+  "reihen": [
+    {"id": "zahlen", "titel": "Zahlen 1–10", "hinweis": "Zahlen stehen überall: auf Preisschildern, Gleisen und Fahrplänen.", "zeichen": [
+      {"zeichen": "一", "bedeutung": "eins", "lesungen": "イチ / ひと(つ)", "merkhilfe": "Ein Strich = eins."},
+      {"zeichen": "二", "bedeutung": "zwei", "lesungen": "ニ / ふた(つ)", "merkhilfe": "Zwei Striche = zwei."},
+      {"zeichen": "三", "bedeutung": "drei", "lesungen": "サン / みっ(つ)", "merkhilfe": "Drei Striche = drei."},
+      {"zeichen": "四", "bedeutung": "vier", "lesungen": "シ / よん, よっ(つ)", "merkhilfe": "Ein Fenster mit vier Ecken."},
+      {"zeichen": "五", "bedeutung": "fünf", "lesungen": "ゴ / いつ(つ)", "merkhilfe": "Sieht ein bisschen aus wie eine verdrehte 5."},
+      {"zeichen": "六", "bedeutung": "sechs", "lesungen": "ロク / むっ(つ)", "merkhilfe": "Ein Männchen mit Hut und zwei Beinen."},
+      {"zeichen": "七", "bedeutung": "sieben", "lesungen": "シチ / なな(つ)", "merkhilfe": "Eine umgedrehte 7 mit Querstrich."},
+      {"zeichen": "八", "bedeutung": "acht", "lesungen": "ハチ / やっ(つ)", "merkhilfe": "Zwei Striche gehen auseinander wie ein Dach – acht."},
+      {"zeichen": "九", "bedeutung": "neun", "lesungen": "キュウ, ク / ここの(つ)", "merkhilfe": "Ein Mensch, der sich bückt – fast wie eine 9."},
+      {"zeichen": "十", "bedeutung": "zehn", "lesungen": "ジュウ / とお", "merkhilfe": "Ein Kreuz – wie das römische X (10), nur gedreht."}
+    ]},
+    {"id": "geld", "titel": "Große Zahlen & Geld", "hinweis": "Preise: 千円 = 1.000 Yen. 税込 heißt „inklusive Steuer“.", "zeichen": [
+      {"zeichen": "百", "bedeutung": "hundert", "lesungen": "ヒャク", "merkhilfe": "一 (eins) über 白 (weiß): eins und viele Nullen."},
+      {"zeichen": "千", "bedeutung": "tausend", "lesungen": "セン / ち", "merkhilfe": "十 (zehn) mit einem Strich oben."},
+      {"zeichen": "万", "bedeutung": "zehntausend", "lesungen": "マン", "merkhilfe": "Japaner zählen in Zehntausendern: 一万円 = 10.000 Yen."},
+      {"zeichen": "円", "bedeutung": "Yen", "lesungen": "エン / まる(い)", "merkhilfe": "Bedeutet auch „rund“ – Münzen sind rund."},
+      {"zeichen": "安", "bedeutung": "billig, ruhig", "lesungen": "アン / やす(い)", "merkhilfe": "Eine Frau (女) unter einem Dach: ruhig und sicher."},
+      {"zeichen": "高", "bedeutung": "hoch, teuer", "lesungen": "コウ / たか(い)", "merkhilfe": "Sieht aus wie ein hohes Gebäude mit Stockwerken."},
+      {"zeichen": "店", "bedeutung": "Laden", "lesungen": "テン / みせ", "merkhilfe": "Ein Dach (广) über einem Stand."},
+      {"zeichen": "税", "bedeutung": "Steuer", "lesungen": "ゼイ", "merkhilfe": "Links 禾 (Getreide) – früher zahlte man Steuern in Reis."},
+      {"zeichen": "込", "bedeutung": "inklusive (込み)", "lesungen": "こ(む)", "merkhilfe": "Etwas wird hineingepackt – 税込 = Steuer ist drin."},
+      {"zeichen": "何", "bedeutung": "was", "lesungen": "なに, なん", "merkhilfe": "Links ein Mensch (亻), der fragt: „Was?“"}
+    ]},
+    {"id": "woche", "titel": "Wochentage", "hinweis": "Die Wochentage heißen wie Sonne, Mond und fünf Elemente – wie die Planeten.", "zeichen": [
+      {"zeichen": "日", "bedeutung": "Sonne, Tag", "lesungen": "ニチ / ひ, か", "merkhilfe": "Ein Fenster, durch das die Sonne scheint."},
+      {"zeichen": "月", "bedeutung": "Mond, Monat", "lesungen": "ゲツ, ガツ / つき", "merkhilfe": "Eine Mondsichel mit zwei Wolkenstreifen."},
+      {"zeichen": "火", "bedeutung": "Feuer", "lesungen": "カ / ひ", "merkhilfe": "Eine Flamme mit zwei Funken."},
+      {"zeichen": "水", "bedeutung": "Wasser", "lesungen": "スイ / みず", "merkhilfe": "Ein Wasserstrahl, der nach beiden Seiten spritzt."},
+      {"zeichen": "木", "bedeutung": "Baum, Holz", "lesungen": "モク / き", "merkhilfe": "Ein Baum mit Ästen und Wurzeln."},
+      {"zeichen": "金", "bedeutung": "Gold, Geld", "lesungen": "キン / かね", "merkhilfe": "Ein Dach über Goldnuggets in der Erde."},
+      {"zeichen": "土", "bedeutung": "Erde", "lesungen": "ド / つち", "merkhilfe": "Eine Pflanze, die aus dem Boden wächst."},
+      {"zeichen": "曜", "bedeutung": "Wochentag", "lesungen": "ヨウ", "merkhilfe": "Steht in jedem Wochentag: 月曜日, 火曜日 …"}
+    ]},
+    {"id": "zeit", "titel": "Zeit", "hinweis": "Uhrzeiten auf Fahrplänen und Öffnungszeiten.", "zeichen": [
+      {"zeichen": "今", "bedeutung": "jetzt", "lesungen": "コン / いま", "merkhilfe": "Ein Dach über einem Moment – genau jetzt."},
+      {"zeichen": "毎", "bedeutung": "jedes", "lesungen": "マイ", "merkhilfe": "毎日 = jeden Tag."},
+      {"zeichen": "時", "bedeutung": "Uhrzeit, Stunde", "lesungen": "ジ / とき", "merkhilfe": "Links 日 (Sonne): Die Sonne zeigt die Zeit."},
+      {"zeichen": "間", "bedeutung": "Zwischenraum, Dauer", "lesungen": "カン / あいだ", "merkhilfe": "Die Sonne (日) scheint zwischen zwei Türflügeln (門)."},
+      {"zeichen": "午", "bedeutung": "Mittag", "lesungen": "ゴ", "merkhilfe": "午前 = vor Mittag, 午後 = nach Mittag."},
+      {"zeichen": "前", "bedeutung": "vor, vorne", "lesungen": "ゼン / まえ", "merkhilfe": "Auch in 名前 (Name) und 駅前 (vor dem Bahnhof)."},
+      {"zeichen": "後", "bedeutung": "nach, hinten", "lesungen": "ゴ / あと, うし(ろ)", "merkhilfe": "Gegenteil von 前."},
+      {"zeichen": "朝", "bedeutung": "Morgen", "lesungen": "チョウ / あさ", "merkhilfe": "Rechts der Mond (月) geht, links geht die Sonne auf."},
+      {"zeichen": "夜", "bedeutung": "Nacht", "lesungen": "ヤ / よる", "merkhilfe": "Ein Mensch unter dem Dach in der Dunkelheit."},
+      {"zeichen": "分", "bedeutung": "Minute, teilen", "lesungen": "フン, ブン / わ(かる)", "merkhilfe": "Oben ein Messer (刀) teilt etwas: eine Stunde in Minuten."},
+      {"zeichen": "半", "bedeutung": "halb", "lesungen": "ハン", "merkhilfe": "Ein senkrechter Strich teilt alles in zwei Hälften."},
+      {"zeichen": "休", "bedeutung": "Pause, ruhen", "lesungen": "キュウ / やす(む)", "merkhilfe": "Ein Mensch (亻) lehnt sich an einen Baum (木) und ruht sich aus."},
+      {"zeichen": "年", "bedeutung": "Jahr", "lesungen": "ネン / とし", "merkhilfe": "Steht auf Daten: 2026年 = Jahr 2026."},
+      {"zeichen": "週", "bedeutung": "Woche", "lesungen": "シュウ", "merkhilfe": "今週 = diese Woche."}
+    ]},
+    {"id": "richtung", "titel": "Richtungen & Ausgänge", "hinweis": "Bahnhöfe haben oft mehrere Ausgänge: 東口 (Osten), 西口 (Westen) …", "zeichen": [
+      {"zeichen": "上", "bedeutung": "oben", "lesungen": "ジョウ / うえ", "merkhilfe": "Ein Strich zeigt nach oben."},
+      {"zeichen": "下", "bedeutung": "unten", "lesungen": "カ / した", "merkhilfe": "Ein Strich zeigt nach unten."},
+      {"zeichen": "左", "bedeutung": "links", "lesungen": "サ / ひだり", "merkhilfe": "Unten 工 (Werkzeug) – das hält man links, rechts schreibt man."},
+      {"zeichen": "右", "bedeutung": "rechts", "lesungen": "ウ / みぎ", "merkhilfe": "Unten 口 (Mund) – mit der rechten Hand isst man."},
+      {"zeichen": "中", "bedeutung": "Mitte, innen", "lesungen": "チュウ / なか", "merkhilfe": "Ein Strich geht mitten durch ein Kästchen."},
+      {"zeichen": "外", "bedeutung": "außen", "lesungen": "ガイ / そと", "merkhilfe": "Auch in 外国人 (Ausländer) – „Mensch von außen“."},
+      {"zeichen": "東", "bedeutung": "Osten", "lesungen": "トウ / ひがし", "merkhilfe": "Die Sonne (日) geht hinter einem Baum (木) auf – im Osten. Auch in 東京 (Tokio)!"},
+      {"zeichen": "西", "bedeutung": "Westen", "lesungen": "セイ / にし", "merkhilfe": "Ein Vogel im Nest – abends, wenn die Sonne im Westen sinkt."},
+      {"zeichen": "南", "bedeutung": "Süden", "lesungen": "ナン / みなみ", "merkhilfe": "Ein Zelt mit Kreuz oben – im warmen Süden."},
+      {"zeichen": "北", "bedeutung": "Norden", "lesungen": "ホク / きた", "merkhilfe": "Zwei Menschen sitzen Rücken an Rücken gegen die kalte Nordluft."},
+      {"zeichen": "口", "bedeutung": "Mund, Öffnung", "lesungen": "コウ / くち, ぐち", "merkhilfe": "Ein offener Mund – in 出口 heißt es „Ausgang“."}
+    ]},
+    {"id": "verkehr", "titel": "Verkehr & Schilder", "hinweis": "Diese Kanji siehst du an jedem Bahnhof.", "zeichen": [
+      {"zeichen": "駅", "bedeutung": "Bahnhof", "lesungen": "エキ", "merkhilfe": "Links 馬 (Pferd): Früher wechselte man an Stationen die Pferde."},
+      {"zeichen": "電", "bedeutung": "Elektrizität", "lesungen": "デン", "merkhilfe": "Oben 雨 (Regen) – Blitze kommen aus Gewitterwolken."},
+      {"zeichen": "車", "bedeutung": "Wagen, Auto", "lesungen": "シャ / くるま", "merkhilfe": "Ein Wagen von oben: Achse mit zwei Rädern."},
+      {"zeichen": "出", "bedeutung": "hinaus", "lesungen": "シュツ / で(る)", "merkhilfe": "Zwei Berge übereinander – man klettert hinaus."},
+      {"zeichen": "入", "bedeutung": "hinein", "lesungen": "ニュウ / い(る), はい(る)", "merkhilfe": "Wie ein Zelteingang, in den man hineingeht."},
+      {"zeichen": "番", "bedeutung": "Nummer", "lesungen": "バン", "merkhilfe": "三番線 = Gleis Nummer 3."},
+      {"zeichen": "線", "bedeutung": "Linie, Gleis", "lesungen": "セン", "merkhilfe": "Links 糸 (Faden) – eine Linie ist wie ein langer Faden."},
+      {"zeichen": "乗", "bedeutung": "einsteigen, fahren", "lesungen": "ジョウ / の(る)", "merkhilfe": "Jemand steht oben auf einem Baum – er ist „aufgestiegen“."},
+      {"zeichen": "場", "bedeutung": "Ort, Platz", "lesungen": "ジョウ / ば", "merkhilfe": "Links 土 (Erde) – ein Platz auf dem Boden."},
+      {"zeichen": "道", "bedeutung": "Weg", "lesungen": "ドウ / みち", "merkhilfe": "Ein Kopf (首) bewegt sich auf einem Weg (辶)."},
+      {"zeichen": "切", "bedeutung": "schneiden", "lesungen": "セツ / き(る)", "merkhilfe": "Rechts 刀 (Messer). In 切符 (Fahrkarte) – früher wurde sie gelocht."},
+      {"zeichen": "符", "bedeutung": "Marke, Zeichen", "lesungen": "フ", "merkhilfe": "Oben Bambus (⺮) – früher schrieb man auf Bambusstreifen."},
+      {"zeichen": "地", "bedeutung": "Boden, Gelände", "lesungen": "チ, ジ", "merkhilfe": "Links 土 (Erde). 地下 = unter dem Boden."},
+      {"zeichen": "鉄", "bedeutung": "Eisen", "lesungen": "テツ", "merkhilfe": "Links 金 (Metall). 地下鉄 = Eisen(bahn) unter dem Boden = U-Bahn."}
+    ]},
+    {"id": "essen", "titel": "Essen & Trinken", "hinweis": "Typische Kanji auf Speisekarten.", "zeichen": [
+      {"zeichen": "食", "bedeutung": "essen", "lesungen": "ショク / た(べる)", "merkhilfe": "Ein Dach über einer Schüssel – Essen ist fertig."},
+      {"zeichen": "飲", "bedeutung": "trinken", "lesungen": "イン / の(む)", "merkhilfe": "Links 食 (essen), rechts 欠 (offener Mund) – Mund auf zum Trinken."},
+      {"zeichen": "肉", "bedeutung": "Fleisch", "lesungen": "ニク", "merkhilfe": "Ein Stück Fleisch mit Fettstreifen."},
+      {"zeichen": "魚", "bedeutung": "Fisch", "lesungen": "ギョ / さかな", "merkhilfe": "Oben Kopf, Mitte Körper mit Schuppen, unten vier Flossen (灬)."},
+      {"zeichen": "茶", "bedeutung": "Tee", "lesungen": "チャ, サ", "merkhilfe": "Oben 艹 (Pflanze), unten ein Mensch unter einem Baum – Teepflanzen."},
+      {"zeichen": "酒", "bedeutung": "Alkohol, Sake", "lesungen": "シュ / さけ", "merkhilfe": "Links Wasser (氵), rechts ein Krug (酉)."},
+      {"zeichen": "牛", "bedeutung": "Rind, Kuh", "lesungen": "ギュウ / うし", "merkhilfe": "Ein Kuhkopf mit einem Horn."},
+      {"zeichen": "豚", "bedeutung": "Schwein", "lesungen": "トン / ぶた", "merkhilfe": "Links 月 (Fleisch), rechts 豕 (Schwein). Tonkatsu = 豚カツ!"},
+      {"zeichen": "野", "bedeutung": "Feld", "lesungen": "ヤ / の", "merkhilfe": "Links 里 (Dorf) – die Felder ums Dorf."},
+      {"zeichen": "菜", "bedeutung": "Gemüse", "lesungen": "サイ / な", "merkhilfe": "Oben 艹 (Pflanze), unten eine Hand, die erntet."},
+      {"zeichen": "物", "bedeutung": "Ding, Sache", "lesungen": "ブツ / もの", "merkhilfe": "Links 牛 (Rind) – früher war ein Rind das wertvollste Ding."}
+    ]},
+    {"id": "menschen", "titel": "Menschen & Orte", "hinweis": "男 und 女 stehen auf Toilettentüren!", "zeichen": [
+      {"zeichen": "人", "bedeutung": "Mensch", "lesungen": "ジン, ニン / ひと", "merkhilfe": "Ein Mensch, der mit zwei Beinen läuft."},
+      {"zeichen": "男", "bedeutung": "Mann", "lesungen": "ダン / おとこ", "merkhilfe": "Oben 田 (Reisfeld), unten 力 (Kraft): der auf dem Feld arbeitet."},
+      {"zeichen": "女", "bedeutung": "Frau", "lesungen": "ジョ / おんな", "merkhilfe": "Eine Figur mit gekreuzten Beinen, die tanzt."},
+      {"zeichen": "子", "bedeutung": "Kind", "lesungen": "シ / こ", "merkhilfe": "Ein Baby mit ausgebreiteten Armen."},
+      {"zeichen": "本", "bedeutung": "Buch, Ursprung", "lesungen": "ホン / もと", "merkhilfe": "Ein Baum (木) mit Strich an der Wurzel."},
+      {"zeichen": "学", "bedeutung": "lernen", "lesungen": "ガク / まな(ぶ)", "merkhilfe": "Ein Kind (子) unter einem Dach voller Ideen."},
+      {"zeichen": "校", "bedeutung": "Schule (Gebäude)", "lesungen": "コウ", "merkhilfe": "Links 木 (Holz) – ein Holzgebäude."},
+      {"zeichen": "先", "bedeutung": "vorher, voraus", "lesungen": "セン / さき", "merkhilfe": "Jemand geht voraus."},
+      {"zeichen": "生", "bedeutung": "Leben, geboren", "lesungen": "セイ / い(きる)", "merkhilfe": "Eine Pflanze wächst aus der Erde."},
+      {"zeichen": "名", "bedeutung": "Name", "lesungen": "メイ / な", "merkhilfe": "Abends (夕) ruft man mit dem Mund (口) seinen Namen."},
+      {"zeichen": "猫", "bedeutung": "Katze", "lesungen": "ビョウ / ねこ", "merkhilfe": "Links 犭 (Tier), rechts 苗 – gelesen „myō“, fast wie „miau“."},
+      {"zeichen": "山", "bedeutung": "Berg", "lesungen": "サン / やま", "merkhilfe": "Drei Gipfel – der mittlere ist der höchste."},
+      {"zeichen": "川", "bedeutung": "Fluss", "lesungen": "セン / かわ", "merkhilfe": "Drei Striche wie fließendes Wasser."},
+      {"zeichen": "国", "bedeutung": "Land", "lesungen": "コク / くに", "merkhilfe": "Ein Schatz (玉) innerhalb einer Grenze (囗)."}
+    ]},
+    {"id": "notfall", "titel": "Gesundheit & Notfall", "hinweis": "Diese Kanji können im Notfall wichtig sein.", "zeichen": [
+      {"zeichen": "病", "bedeutung": "Krankheit", "lesungen": "ビョウ", "merkhilfe": "Außen 疒 – das Zeichen für Krankheit (ein Bett)."},
+      {"zeichen": "院", "bedeutung": "Institution, Haus", "lesungen": "イン", "merkhilfe": "病院 = Haus für Kranke = Krankenhaus."},
+      {"zeichen": "薬", "bedeutung": "Medizin", "lesungen": "ヤク / くすり", "merkhilfe": "Oben 艹 (Pflanze) – viele Medikamente kommen aus Pflanzen."},
+      {"zeichen": "医", "bedeutung": "heilen, Arzt", "lesungen": "イ", "merkhilfe": "Ein Pfeil (矢) in einer Kiste – der Arzt entfernt ihn."},
+      {"zeichen": "者", "bedeutung": "Person (者)", "lesungen": "シャ / もの", "merkhilfe": "Am Wortende: 医者 = Heil-Person = Arzt."},
+      {"zeichen": "禁", "bedeutung": "verbieten", "lesungen": "キン", "merkhilfe": "Zwei Bäume (林) über einem Altar – heiliger Wald, Betreten verboten."},
+      {"zeichen": "止", "bedeutung": "anhalten, stoppen", "lesungen": "シ / と(まる)", "merkhilfe": "Ein Fuß, der stehen bleibt. 止まれ auf der Straße = Stopp!"},
+      {"zeichen": "大", "bedeutung": "groß", "lesungen": "ダイ / おお(きい)", "merkhilfe": "Ein Mensch, der die Arme weit ausbreitet: so groß!"},
+      {"zeichen": "小", "bedeutung": "klein", "lesungen": "ショウ / ちい(さい)", "merkhilfe": "Ein kleiner Strich mit zwei Krümeln."},
+      {"zeichen": "交", "bedeutung": "kreuzen, wechseln", "lesungen": "コウ", "merkhilfe": "Gekreuzte Beine – auch in 交差点 (Kreuzung)."},
+      {"zeichen": "事", "bedeutung": "Angelegenheit", "lesungen": "ジ / こと", "merkhilfe": "火事 = Feuer-Angelegenheit = Brand."}
+    ]}
+  ]
+}

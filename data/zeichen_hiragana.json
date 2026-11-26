@@ -1,0 +1,188 @@
+{
+  "_info": {
+    "beschreibung": "Hiragana-Silbentabelle für den Hiragana-Lernmodus. Jede Reihe ist eine Zeile der japanischen Silbentabelle (gojūon).",
+    "pruefstatus": "UNGEPRÜFT – Umschrift nach Hepburn. Merkhilfen sind Eselsbrücken des Teams und sollten vor der Abgabe gegengelesen werden.",
+    "aufbau": "'romaji' ist die Hepburn-Umschrift. 'alternativen' sind weitere erlaubte Schreibweisen beim Eintippen (z. B. 'si' für し). '**' markiert den Laut in der Merkhilfe fett.",
+    "zusatz": "Reihen mit 'zusatz': true enthalten Zeichen mit ゛ (Tenten) oder ゜ (Maru)."
+  },
+  "reihen": [
+    {
+      "id": "a",
+      "titel": "あ-Reihe (Vokale)",
+      "hinweis": "Die fünf Vokale. Sie klingen wie im Deutschen: a, i, u, e, o – kurz und klar. Das u wird mit wenig gerundeten Lippen gesprochen.",
+      "zeichen": [
+        {"zeichen": "あ", "romaji": "a", "merkhilfe": "Ein Kreuz und eine große Schleife – wie ein **A**nker an seinem Seil."},
+        {"zeichen": "い", "romaji": "i", "merkhilfe": "Zwei Striche nebeneinander – wie zwei kleine **i** ohne Punkt."},
+        {"zeichen": "う", "romaji": "u", "merkhilfe": "Ein kurzer Strich über einem Bogen – wie ein **U**-Boot, das sein Periskop zeigt."},
+        {"zeichen": "え", "romaji": "e", "merkhilfe": "Sieht aus wie ein **E**mu mit Kopffeder, der losläuft."},
+        {"zeichen": "お", "romaji": "o", "merkhilfe": "Fast wie あ, aber rechts oben mit einem Extra-Strich: „**O**h, da ist noch ein Strich!“"}
+      ]
+    },
+    {
+      "id": "ka",
+      "titel": "か-Reihe (k)",
+      "zeichen": [
+        {"zeichen": "か", "romaji": "ka", "merkhilfe": "Als Wort heißt か auch „Mücke“: links der Flügel, rechts der Stachel – „**Ka**!“"},
+        {"zeichen": "き", "romaji": "ki", "merkhilfe": "Sieht aus wie ein Schlüssel – englisch „key“, gesprochen „**ki**“."},
+        {"zeichen": "く", "romaji": "ku", "merkhilfe": "Ein offener Schnabel, der „**Ku**ckuck!“ ruft."},
+        {"zeichen": "け", "romaji": "ke", "merkhilfe": "Links ein Stab, rechts ein Kreuz mit Haken – wie ein **Ke**scher, der neben seinem Stiel lehnt."},
+        {"zeichen": "こ", "romaji": "ko", "merkhilfe": "Zwei Striche übereinander – wie zwei **Ko**i-Fische, die zusammen schwimmen."}
+      ]
+    },
+    {
+      "id": "sa",
+      "titel": "さ-Reihe (s)",
+      "hinweis": "し wird „shi“ gesprochen (wie „schi“), nicht „si“.",
+      "zeichen": [
+        {"zeichen": "さ", "romaji": "sa", "merkhilfe": "Ein Kreuz mit einem Bogen darunter – wie ein **Sa**ttel auf einem Pferderücken."},
+        {"zeichen": "し", "romaji": "shi", "alternativen": ["si"], "merkhilfe": "Ein großer Angelhaken – daran hängt ein kleines **Schi**ff."},
+        {"zeichen": "す", "romaji": "su", "merkhilfe": "Ein Seil mit Schlinge hängt an einem Balken – eine Schaukel: „**Su**uuh!“"},
+        {"zeichen": "せ", "romaji": "se", "merkhilfe": "Sieht aus wie ein **Se**ssel von der Seite: Lehne links, Sitzfläche unten."},
+        {"zeichen": "そ", "romaji": "so", "merkhilfe": "Ein Zickzack wie ein Faden beim **So**ckenstopfen."}
+      ]
+    },
+    {
+      "id": "ta",
+      "titel": "た-Reihe (t)",
+      "hinweis": "ち wird „chi“ (wie „tschi“) und つ „tsu“ (wie „zu“ in „Zug“, mit kurzem u) gesprochen.",
+      "zeichen": [
+        {"zeichen": "た", "romaji": "ta", "merkhilfe": "Links ein kleines „t“, rechts zwei Striche wie ein „a“ – zusammen „**ta**“."},
+        {"zeichen": "ち", "romaji": "chi", "alternativen": ["ti"], "merkhilfe": "Sieht aus wie eine Zahl 5 – und beim Niesen ruft sie „Ha**tschi**!“"},
+        {"zeichen": "つ", "romaji": "tsu", "alternativen": ["tu"], "merkhilfe": "Eine große Welle – ein **Tsu**nami."},
+        {"zeichen": "て", "romaji": "te", "merkhilfe": "Sieht aus wie ein „T“ mit geschwungenem Fuß – **te**."},
+        {"zeichen": "と", "romaji": "to", "merkhilfe": "Ein Dorn sticht in einen Bogen – wie ein Splitter im Zeh (englisch „toe“) – „**to**“."}
+      ]
+    },
+    {
+      "id": "na",
+      "titel": "な-Reihe (n)",
+      "zeichen": [
+        {"zeichen": "な", "romaji": "na", "merkhilfe": "Ein Kreuz, ein Punkt und eine Schleife – eine **Na**del mit Faden."},
+        {"zeichen": "に", "romaji": "ni", "merkhilfe": "Links ein Strich, rechts こ – wie ein gebeugtes **Kni**e (das k ist stumm: „ni“)."},
+        {"zeichen": "ぬ", "romaji": "nu", "merkhilfe": "Wie **Nu**deln, die sich um Essstäbchen wickeln – mit Schleife am Ende."},
+        {"zeichen": "ね", "romaji": "ne", "merkhilfe": "Links ein gerader Strich, rechts ein Bogen mit Schleife – eine Katze (jap. **ne**ko) mit eingerolltem Schwanz."},
+        {"zeichen": "の", "romaji": "no", "merkhilfe": "Ein Kreis mit Schrägstrich – wie ein Verbotsschild: „**No**!“"}
+      ]
+    },
+    {
+      "id": "ha",
+      "titel": "は-Reihe (h)",
+      "hinweis": "ふ liegt zwischen „fu“ und „hu“: Die Lippen blasen leicht, berühren sich aber nicht. Als Partikel (Grammatik-Wörtchen) spricht man は „wa“ und へ „e“.",
+      "zeichen": [
+        {"zeichen": "は", "romaji": "ha", "merkhilfe": "Links ein Strich wie beim „H“, rechts ein kleines Kreuz mit Schleife – „**Ha** ha!“ – da lacht jemand."},
+        {"zeichen": "ひ", "romaji": "hi", "merkhilfe": "Ein breites Grinsen – „**Hi** hi!“"},
+        {"zeichen": "ふ", "romaji": "fu", "alternativen": ["hu"], "merkhilfe": "Sieht aus wie der Berg **Fu**ji mit Wolken drumherum."},
+        {"zeichen": "へ", "romaji": "he", "merkhilfe": "Ein kleiner Hügel: „**He**, da geht's bergauf!“"},
+        {"zeichen": "ほ", "romaji": "ho", "merkhilfe": "Wie は, aber mit zwei Querstrichen – der Weihnachtsmann lacht doppelt: „**Ho** ho!“"}
+      ]
+    },
+    {
+      "id": "ma",
+      "titel": "ま-Reihe (m)",
+      "zeichen": [
+        {"zeichen": "ま", "romaji": "ma", "merkhilfe": "Ein Kreuz mit zwei Querstrichen und Schleife – **Ma**ma mit Schürze."},
+        {"zeichen": "み", "romaji": "mi", "merkhilfe": "Eine Schleife mit Strich – wie eine Musiknote: do, re, **mi**!"},
+        {"zeichen": "む", "romaji": "mu", "merkhilfe": "Eine Kuh mit Schwanz und Horn von der Seite – „**Muh**!“"},
+        {"zeichen": "め", "romaji": "me", "merkhilfe": "Sieht aus wie ein Auge – und „**me**“ heißt auf Japanisch tatsächlich „Auge“ (目)."},
+        {"zeichen": "も", "romaji": "mo", "merkhilfe": "Ein Haken mit zwei Querstrichen – wie eine **Mo**hrrübe mit zwei Blättern."}
+      ]
+    },
+    {
+      "id": "ya",
+      "titel": "や-Reihe (y)",
+      "hinweis": "Diese Reihe hat nur drei Zeichen: ya, yu, yo. Das y klingt wie das deutsche „j“ in „ja“.",
+      "zeichen": [
+        {"zeichen": "や", "romaji": "ya", "merkhilfe": "Ein Kopf mit großen Hörnern – ein **Ya**k."},
+        {"zeichen": "ゆ", "romaji": "yu", "merkhilfe": "Sieht aus wie ein Fisch im heißen Bad – „**yu**“ (湯) heißt auf Japanisch „heißes Wasser“."},
+        {"zeichen": "よ", "romaji": "yo", "merkhilfe": "Ein Kreuz mit Schleife unten – ein **Yo**-Yo an seiner Schnur."}
+      ]
+    },
+    {
+      "id": "ra",
+      "titel": "ら-Reihe (r)",
+      "hinweis": "Das japanische r liegt zwischen r und l: Die Zunge tippt nur ganz kurz hinter die oberen Zähne. Es wird nicht gerollt.",
+      "zeichen": [
+        {"zeichen": "ら", "romaji": "ra", "merkhilfe": "Ein kleiner Strich und ein Bogen – wie ein **Ra**be mit erhobenem Kopf."},
+        {"zeichen": "り", "romaji": "ri", "merkhilfe": "Zwei Striche, der rechte länger – wie zwei Flüsse (englisch „river“): „**ri**“."},
+        {"zeichen": "る", "romaji": "ru", "merkhilfe": "Ein Zickzack mit einer Schleife unten – eine **Ru**tsche mit Kurve am Ende."},
+        {"zeichen": "れ", "romaji": "re", "merkhilfe": "Links ein Strich, rechts ein Bein, das nach vorn schwingt – ein Läufer beim **Re**nnen."},
+        {"zeichen": "ろ", "romaji": "ro", "merkhilfe": "Wie る, aber ohne Schleife unten – das Seil ist ab, der **Ro**boter fällt."}
+      ]
+    },
+    {
+      "id": "wa",
+      "titel": "わ-Reihe + ん",
+      "hinweis": "を kommt fast nur als Partikel vor und wird dann wie „o“ gesprochen. ん ist das einzige Zeichen, das nur aus einem Konsonanten besteht.",
+      "zeichen": [
+        {"zeichen": "わ", "romaji": "wa", "merkhilfe": "Wie ね, aber ohne Schleife: endet mit einem runden Bogen – wie ein **Wa**l mit runder Schwanzflosse."},
+        {"zeichen": "を", "romaji": "wo", "alternativen": ["o"], "merkhilfe": "Ein Mensch mit offenem Mund ruft: „**Wo**ah!“ – gesprochen meist nur „o“."},
+        {"zeichen": "ん", "romaji": "n", "merkhilfe": "Sieht aus wie ein kleines **n** in Schreibschrift."}
+      ]
+    },
+    {
+      "id": "ga",
+      "titel": "が-Reihe (g)",
+      "zusatz": true,
+      "hinweis": "Zwei kleine Striche ゛ (Tenten) machen aus k ein g: か → が.",
+      "zeichen": [
+        {"zeichen": "が", "romaji": "ga", "merkhilfe": "か + ゛ → **ga**"},
+        {"zeichen": "ぎ", "romaji": "gi", "merkhilfe": "き + ゛ → **gi**"},
+        {"zeichen": "ぐ", "romaji": "gu", "merkhilfe": "く + ゛ → **gu**"},
+        {"zeichen": "げ", "romaji": "ge", "merkhilfe": "け + ゛ → **ge**"},
+        {"zeichen": "ご", "romaji": "go", "merkhilfe": "こ + ゛ → **go**"}
+      ]
+    },
+    {
+      "id": "za",
+      "titel": "ざ-Reihe (z)",
+      "zusatz": true,
+      "hinweis": "Tenten ゛ macht aus s ein z (gesprochen wie ein weiches „s“ in „Sonne“). じ wird „ji“ gesprochen (wie „dschi“).",
+      "zeichen": [
+        {"zeichen": "ざ", "romaji": "za", "merkhilfe": "さ + ゛ → **za**"},
+        {"zeichen": "じ", "romaji": "ji", "alternativen": ["zi"], "merkhilfe": "し + ゛ → **ji**"},
+        {"zeichen": "ず", "romaji": "zu", "merkhilfe": "す + ゛ → **zu**"},
+        {"zeichen": "ぜ", "romaji": "ze", "merkhilfe": "せ + ゛ → **ze**"},
+        {"zeichen": "ぞ", "romaji": "zo", "merkhilfe": "そ + ゛ → **zo**"}
+      ]
+    },
+    {
+      "id": "da",
+      "titel": "だ-Reihe (d)",
+      "zusatz": true,
+      "hinweis": "Tenten ゛ macht aus t ein d. ぢ und づ klingen wie じ und ず und kommen selten vor.",
+      "zeichen": [
+        {"zeichen": "だ", "romaji": "da", "merkhilfe": "た + ゛ → **da**"},
+        {"zeichen": "ぢ", "romaji": "ji", "alternativen": ["di", "zi"], "merkhilfe": "ち + ゛ → **ji** (klingt wie じ)"},
+        {"zeichen": "づ", "romaji": "zu", "alternativen": ["du"], "merkhilfe": "つ + ゛ → **zu** (klingt wie ず)"},
+        {"zeichen": "で", "romaji": "de", "merkhilfe": "て + ゛ → **de**"},
+        {"zeichen": "ど", "romaji": "do", "merkhilfe": "と + ゛ → **do**"}
+      ]
+    },
+    {
+      "id": "ba",
+      "titel": "ば-Reihe (b)",
+      "zusatz": true,
+      "hinweis": "Tenten ゛ macht aus h ein b: は → ば.",
+      "zeichen": [
+        {"zeichen": "ば", "romaji": "ba", "merkhilfe": "は + ゛ → **ba**"},
+        {"zeichen": "び", "romaji": "bi", "merkhilfe": "ひ + ゛ → **bi**"},
+        {"zeichen": "ぶ", "romaji": "bu", "merkhilfe": "ふ + ゛ → **bu**"},
+        {"zeichen": "べ", "romaji": "be", "merkhilfe": "へ + ゛ → **be**"},
+        {"zeichen": "ぼ", "romaji": "bo", "merkhilfe": "ほ + ゛ → **bo**"}
+      ]
+    },
+    {
+      "id": "pa",
+      "titel": "ぱ-Reihe (p)",
+      "zusatz": true,
+      "hinweis": "Ein kleiner Kreis ゜ (Maru) macht aus h ein p: は → ぱ.",
+      "zeichen": [
+        {"zeichen": "ぱ", "romaji": "pa", "merkhilfe": "は + ゜ → **pa**"},
+        {"zeichen": "ぴ", "romaji": "pi", "merkhilfe": "ひ + ゜ → **pi**"},
+        {"zeichen": "ぷ", "romaji": "pu", "merkhilfe": "ふ + ゜ → **pu**"},
+        {"zeichen": "ぺ", "romaji": "pe", "merkhilfe": "へ + ゜ → **pe**"},
+        {"zeichen": "ぽ", "romaji": "po", "merkhilfe": "ほ + ゜ → **po**"}
+      ]
+    }
+  ]
+}

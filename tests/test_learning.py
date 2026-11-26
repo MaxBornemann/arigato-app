@@ -20,10 +20,11 @@ from arigato.learning import (
     build_feedback,
     choose_next_task,
     classify_answer,
+    classify_input,
     next_level,
 )
 
-INHALTE = Path(__file__).parent.parent / "data" / "inhalte.json"
+INHALTE = Path(__file__).parent.parent / "data"
 
 
 @pytest.fixture
@@ -56,7 +57,59 @@ def test_stufe_steigt_nur_ohne_hilfe():
 def test_stufe_sinkt_bei_fehler_und_bleibt_im_bereich():
     assert next_level(2, Ergebnis.FALSCH) == 1
     assert next_level(0, Ergebnis.FALSCH) == 0
-    assert next_level(3, Ergebnis.RICHTIG) == 3
+    assert next_level(3, Ergebnis.RICHTIG) == 4  # finale Stufe „Selbst eingeben“
+    assert next_level(4, Ergebnis.RICHTIG) == 4  # höher geht es nicht
+
+
+# --- Finale Stufe 4: eigene Eingabe -------------------------------------------
+
+
+def test_ab_stufe_4_wird_getippt(words):
+    progress = {w.id: WordProgress(stufe=4, gesehen=3) for w in words}
+    t = choose_next_task(Session(laenge=5), words, progress, random.Random(7))
+    assert t.ist_eingabe and t.optionen == () and t.richtiger_index == -1
+    # Auf Stufe 3 gibt es dagegen noch Multiple Choice.
+    progress = {w.id: WordProgress(stufe=3, gesehen=3) for w in words}
+    t = choose_next_task(Session(laenge=5), words, progress, random.Random(7))
+    assert not t.ist_eingabe and len(t.optionen) == 4
+
+
+def test_eingabe_auswerten(words):
+    mizu = next(w for w in words if w.id == "mizu")
+    assert classify_input(mizu, "Wasser", False) == Ergebnis.RICHTIG
+    assert classify_input(mizu, " das wasser ", False) == Ergebnis.RICHTIG
+    assert classify_input(mizu, "Wasser", True) == Ergebnis.RICHTIG_MIT_HILFE
+    assert classify_input(mizu, "Feuer", False) == Ergebnis.FALSCH
+    assert classify_input(mizu, "", False) == Ergebnis.LEER
+    assert classify_input(mizu, "???", False) == Ergebnis.UNGUELTIG
+    assert classify_input(mizu, "", False, weiss_nicht=True) == Ergebnis.UNBEKANNT
+
+
+def test_feedback_bei_falscher_eingabe_nennt_eingabe(words):
+    mizu = next(w for w in words if w.id == "mizu")
+    task = Task(word_id="mizu", optionen=(), richtiger_index=-1, stufe=4, art="eingabe")
+    fb = build_feedback(task, mizu, Ergebnis.FALSCH, None, eingabe="Feuer")
+    assert "Feuer" in fb.text and "eingetippt" in fb.text and fb.stufe_neu == 3
+
+
+# --- Neue Wörter --------------------------------------------------------------
+
+
+def test_neues_wort_wird_erkannt_und_gemerkt(words):
+    session = Session(laenge=5)
+    t = choose_next_task(session, words, {}, random.Random(8))
+    assert t.ist_neu  # noch nie geübt
+    apply_answer(session, {}, t, build_feedback(t, words[0], Ergebnis.RICHTIG, None))
+    assert session.neue_woerter == [t.word_id]
+    progress = {t.word_id: WordProgress(gesehen=1)}
+    t2 = choose_next_task(
+        Session(laenge=5),
+        [w for w in words if w.id == t.word_id],
+        progress,
+        random.Random(8),
+        alle_woerter=words,
+    )
+    assert not t2.ist_neu
 
 
 # --- Antwortverarbeitung (GF-03) ---------------------------------------------
