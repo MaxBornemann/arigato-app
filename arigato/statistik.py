@@ -231,16 +231,25 @@ def berechne_statistik(
 
 
 def aktivitaet(versuche: list[dict], heute: date, tage: int = 14) -> list[tuple[str, int]]:
-    """Wie viele Antworten gab es an jedem der letzten `tage` Tage?
+    """Wie viele Antworten gab es an jedem Tag – höchstens für die letzten `tage` Tage?
+
+    Die Liste beginnt am ERSTEN Tag mit Antworten (nicht früher). Wer die App
+    heute zum ersten Mal benutzt, sieht also nur heute – keine leeren Tage davor.
+    Tage zwischendrin ohne Antworten erscheinen mit 0, damit Lücken sichtbar sind.
 
     Returns:
         Liste aus (Datum als Text "JJJJ-MM-TT", Anzahl), ältester Tag zuerst.
-        Tage ohne Antworten erscheinen mit 0, damit das Diagramm lückenlos ist.
+        Leere Liste, wenn es noch keine Antworten gibt.
     """
     # "zeit" sieht so aus: "2026-11-26T14:03:11" – die ersten 10 Zeichen sind das Datum.
     zaehler = Counter(str(v.get("zeit", ""))[:10] for v in versuche)
+    tage_mit_antworten = _als_daten(set(zaehler))
+    if not tage_mit_antworten:
+        return []
+    erster = max(min(tage_mit_antworten), heute - timedelta(days=tage - 1))
     ergebnis = []
-    for abstand in range(tage - 1, -1, -1):
-        tag = (heute - timedelta(days=abstand)).isoformat()
-        ergebnis.append((tag, zaehler.get(tag, 0)))
+    tag = erster
+    while tag <= heute:
+        ergebnis.append((tag.isoformat(), zaehler.get(tag.isoformat(), 0)))
+        tag += EIN_TAG
     return ergebnis

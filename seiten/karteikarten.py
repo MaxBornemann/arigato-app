@@ -15,7 +15,7 @@ from arigato.content import Word
 from arigato.eingabe import Treffer, hat_inhalt, pruefe_bedeutung
 from arigato.flashcards import box_counts, box_of, next_card, rate_card
 from arigato.path import unlocked_word_ids
-from arigato.render import flashcard_html
+from arigato.render import faecher_html, flashcard_html
 from arigato.storage import log_attempt
 from seiten.gemeinsam import (
     audio,
@@ -96,14 +96,20 @@ def page_flashcards() -> None:
     if s.karte not in stapel:
         neue_karte(stapel, None)
 
-    anzahl = box_counts(faecher, stapel)
-    html(
-        '<div class="faecher">'
-        + "".join(f'<span class="fach">Fach {f}: <b>{n}</b></span>' for f, n in anzahl.items())
-        + "</div>"
-    )
-
     word: Word = d.words_by_id[s.karte]
+    # Die drei Fächer der Lernkartei – das Fach der aktuellen Karte ist hervorgehoben.
+    html(faecher_html(box_counts(faecher, stapel), box_of(faecher, word.id)))
+    with st.expander("ℹ️ Wie funktionieren die Fächer?"):
+        st.markdown(
+            "Jede Karte liegt in einem von drei Fächern:\n\n"
+            "- **Fach 1 – Neu & schwierig:** neue Karten und Karten, die du nicht wusstest. "
+            "Sie kommen am häufigsten dran.\n"
+            "- **Fach 2 – Im Lernen:** Karten, die du schon einmal gewusst hast.\n"
+            "- **Fach 3 – Sitzt:** Karten, die du mehrmals gewusst hast. Sie kommen am "
+            "seltensten dran.\n\n"
+            "Gewusst → ein Fach weiter. Nicht gewusst → zurück in Fach 1. "
+            "Es kommt immer zuerst eine Karte aus dem niedrigsten Fach."
+        )
     karte_neu = word.id not in faecher and s.karte_ergebnis is None
     frage = ""
     if modus == "abfrage":
@@ -119,7 +125,6 @@ def page_flashcards() -> None:
     )
     if s.umgedreht or richtung == "jp":
         audio(word.lesung, "Wort anhören")
-    st.caption(f"Diese Karte liegt in Fach {box_of(faecher, word.id)}.")
 
     # a) Die Antwort wurde schon geprüft -> Ergebnis zeigen.
     if s.karte_ergebnis is not None:

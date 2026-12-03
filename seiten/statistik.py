@@ -38,7 +38,7 @@ def page_statistics() -> None:
         "froh" if geschafft else "hallo",
         "Deine Statistik",
         f"Du hast **{geschafft} von {len(alle)} Stationen** geschafft und an "
-        f"**{len(saved.lerntage)} Tagen** gelernt. "
+        f"**{len(saved.lerntage)} {'Tag' if len(saved.lerntage) == 1 else 'Tagen'}** gelernt. "
         f"Aligato ist gerade: **{WACHSTUM_NAMEN[stufe]}**.",
     )
 
@@ -143,12 +143,14 @@ def page_statistics() -> None:
     for spalte, fach in zip((k2, k3, k4), range(1, ANZAHL_FAECHER + 1), strict=True):
         spalte.metric(f"Fach {fach}", sum(1 for f in karten.values() if f == fach), border=True)
 
-    st.markdown("#### 📅 Aktivität der letzten 14 Tage")
+    st.markdown("#### 📅 Aktivität")
+    tage = aktivitaet(saved.versuche, heute)
+    if not tage:
+        st.caption("Noch keine Aktivität – sobald du die erste Aufgabe löst, erscheint sie hier.")
+        return
     # "2026-11-26" -> "26.11." (deutsches Datumsformat)
-    html(
-        bars_html(
-            [(f"{t[8:10]}.{t[5:7]}.", n) for t, n in aktivitaet(saved.versuche, heute)],
-            farbe="var(--rot)",
-        )
+    html(bars_html([(f"{t[8:10]}.{t[5:7]}.", n) for t, n in tage], farbe="var(--rot)"))
+    st.caption(
+        "Antworten pro Tag seit deinem ersten Lerntag (höchstens die letzten 14 Tage). "
+        "Gezählt werden Lektionen, Karteikarten, Zeichen und Dialoge."
     )
-    st.caption("Gezählt werden alle Antworten: Lektionen, Karteikarten, Zeichen und Dialoge.")

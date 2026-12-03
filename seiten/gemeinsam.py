@@ -23,8 +23,9 @@ from arigato.lexikon import LexikonEintrag, load_lexikon
 from arigato.memory import MemoryGame, flip
 from arigato.path import StationStatus, station_statuses, wachstum
 from arigato.render import audio_html, blocks_display_html, speech_html
+from arigato.speicherort import SpeicherError, waehle_speicher
 from arigato.statistik import aktueller_streak, notiere_lerntag
-from arigato.storage import save_progress
+from arigato.storage import daten_zu_dict
 from arigato.zeichen import Zeichen, ZeichenSatz, load_alle_zeichensaetze
 
 settings = load_settings()
@@ -88,15 +89,33 @@ def state():
     return st.session_state
 
 
-def save() -> None:
-    """Speichert den Fortschritt; merkt sich eine Warnung, falls es scheitert."""
+@st.cache_resource
+def speicher():
+    """Der Speicherort für Konten und Fortschritt (einmal angelegt, dann wiederverwendet).
+
+    Online (Supabase), wenn in den Streamlit-Secrets Zugangsdaten stehen – sonst lokal.
+    """
     try:
-        save_progress(settings.fortschritt_pfad, st.session_state.saved)
-    except OSError as fehler:
-        # Nach st.rerun() wäre eine direkte Meldung weg – daher merken wir sie uns.
-        st.session_state.saved.warnung = (
-            f"Dein Fortschritt konnte nicht gespeichert werden: {fehler}"
-        )
+        secrets = st.secrets.to_dict()
+    except Exception:  # keine secrets.toml vorhanden -> lokal speichern
+        secrets = None
+    return waehle_speicher(secrets, settings.konten_ordner)
+
+
+def save() -> None:
+    """Speichert den Fortschritt des angemeldeten Kontos.
+
+    Klappt es nicht (z. B. keine Internetverbindung), merken wir uns eine
+    Warnung – nach st.rerun() wäre eine direkte Meldung sonst weg.
+    """
+    s = st.session_state
+    if not s.get("benutzer"):
+        return
+    try:
+        speicher().daten_speichern(s.benutzer, daten_zu_dict(s.saved))
+        s.saved.warnung = None
+    except SpeicherError as fehler:
+        s.saved.warnung = str(fehler)
 
 
 def gelernt() -> None:
@@ -151,9 +170,17 @@ def sprich(stimmung: str, titel: str, text: str = "") -> None:
     st.markdown(speech_html(stimmung, titel, text, aligato_wachstum()), unsafe_allow_html=True)
 
 
+def ist_dunkel() -> bool:
+    """True, wenn Streamlit gerade im Darkmode läuft (für passende Farben)."""
+    try:
+        return st.context.theme.type == "dark"
+    except AttributeError:  # sehr alte Streamlit-Version ohne st.context.theme
+        return False
+
+
 def audio(text: str, beschriftung: str = "Anhören") -> None:
     """Ein 🔊-Knopf, der `text` vorliest (Sprachausgabe des Browsers)."""
-    components.html(audio_html(text, beschriftung), height=46)
+    components.html(audio_html(text, beschriftung, ist_dunkel()), height=46)
 
 
 def html(inhalt: str) -> None:
@@ -253,3 +280,41 @@ def memory_spielfeld(game: MemoryGame, schluessel: str) -> str | None:
     if len(game.offen) == 2:
         st.caption("Kein Paar – merk dir die beiden Karten! Klick auf eine neue Karte.")
     return None
+
+
+# ---------------------------------------------------------------------------
+# Station geschafft: Wie geht es weiter?
+# ---------------------------------------------------------------------------
+
+
+def station_fertig_auswahl(titel: str, text: str, wiederholen_text: str, wiederholen) -> None:
+    """Zeigt „Geschafft!“ und fragt: wiederholen, zurück zum Lernpfad oder nächste Station?
+
+    Args:
+        titel, text:      Überschrift und Erklärung in der grünen Box
+        wiederholen_text: Beschriftung des Wiederholen-Knopfs, z. B. „🔁 Lektion wiederholen“
+        wiederholen:      Funktion, die beim Klick auf „wiederholen“ ausgeführt wird
+    """
+    from arigato.path import current_station
+
+    naechste = current_station(statuses())
+    html(
+        f'<div class="geschafft"><div class="geschafft-titel">🎉 {titel}</div>'
+        f'<div class="geschafft-text">{text}</div></div>'
+    )
+    c1, c2, c3 = st.columns(3)
+    if c1.button(wiederholen_text, key="fertig_wiederholen", width="stretch"):
+        wiederholen()
+        st.rerun()
+    if c2.button("🗺️ Zurück zum Lernpfad", key="fertig_pfad", width="stretch"):
+        gehe_zu("pfad")
+    if naechste is not None and c3.button(
+        f"▶ {naechste.station.symbol} {naechste.station.titel}",
+        key="fertig_weiter",
+        type="primary",
+        width="stretch",
+        help="Weiter zur nächsten Station im Lernpfad",
+    ):
+        from seiten.lernpfad import station_starten  # erst hier, sonst Import-Kreis
+
+        station_starten(naechste.station.id)

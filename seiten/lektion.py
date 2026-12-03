@@ -59,6 +59,7 @@ from seiten.gemeinsam import (
     save,
     settings,
     sprich,
+    station_fertig_auswahl,
     statuses,
     stufen_punkte,
     zerlegung_von,
@@ -429,6 +430,10 @@ def page_summary() -> None:
     alle = statuses()
     neu_frei = sum(1 for x in alle if x.freigeschaltet) > s.vorher_frei
     naechste = current_station(alle)
+    # Hat diese Lektion ihre Anforderungen erfüllt (alle Wörter mindestens Stufe 2)?
+    erfuellt = s.station_id is not None and any(
+        x.station.id == s.station_id and x.abgeschlossen for x in alle
+    )
 
     if neu_frei and naechste is not None:
         st.balloons()
@@ -446,6 +451,8 @@ def page_summary() -> None:
             f"Du hast **{richtig} von {gesamt}** Aufgaben richtig gelöst"
             f" – davon **{ohne_hilfe}** ganz ohne Hilfe.",
         )
+
+    wie_weiter(erfuellt)
 
     m1, m2, m3, m4 = st.columns(4)
     m1.metric("Richtig", f"{richtig}/{gesamt}")
@@ -482,13 +489,22 @@ def page_summary() -> None:
         )
     html(table_html(tabelle))
 
-    c1, c2 = st.columns(2)
-    if neu_frei and naechste is not None:
-        if c1.button(f"{naechste.station.symbol} Nächste Station", type="primary", width="stretch"):
-            from seiten.lernpfad import station_starten  # erst hier, sonst Import-Kreis
 
-            station_starten(naechste.station.id)
-    elif c1.button("Nochmal üben 🔁", type="primary", width="stretch"):
+def wie_weiter(erfuellt: bool) -> None:
+    """Knöpfe am Ende der Auswertung: wiederholen, zurück zum Lernpfad (oder weiter)."""
+    s = st.session_state
+    if erfuellt:
+        # Anforderungen erfüllt -> fragen, wie es weitergehen soll.
+        station_fertig_auswahl(
+            "Anforderungen erfüllt!",
+            "Alle Wörter dieser Lektion sitzen. Möchtest du die Lektion wiederholen oder "
+            "zurück zum Lernpfad?",
+            "🔁 Lektion wiederholen",
+            lambda: start_lektion(s.station_id),
+        )
+        return
+    c1, c2 = st.columns(2)
+    if c1.button("Nochmal üben 🔁", type="primary", width="stretch"):
         start_lektion(s.station_id)
         st.rerun()
     if c2.button("Zum Lernpfad", width="stretch"):

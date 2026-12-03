@@ -1,0 +1,5 @@
+# Zusätzliche Pakete zum ENTWICKELN (Tests und Codeprüfung). Installieren mit:
+#   pip install -r requirements-dev.txt
+-r requirements.txt
+pytest>=8
+ruff>=0.6

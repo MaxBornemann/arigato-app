@@ -45,6 +45,7 @@ from arigato.flashcards import ANZAHL_FAECHER
 from arigato.learning import WordProgress, clamp_stufe
 
 DATEI_VERSION = 4
+MAX_VERSUCHE = 3000  # ältere Einträge im Protokoll werden beim Speichern weggelassen
 
 
 @dataclass
@@ -72,8 +73,69 @@ def _lerntage_aus_versuchen(versuche: list[dict]) -> set[str]:
     return {str(v["zeit"])[:10] for v in versuche if isinstance(v, dict) and v.get("zeit")}
 
 
+def daten_aus_dict(roh: dict) -> SavedData:
+    """Baut aus einem gespeicherten Datenpaket (dict) wieder ein SavedData.
+
+    Fehlende Teile werden mit Startwerten ergänzt, unsinnige Werte begrenzt.
+
+    Raises:
+        AttributeError, TypeError, ValueError, KeyError: wenn das Paket kaputt ist.
+    """
+    fortschritt = {
+        wid: WordProgress(
+            stufe=clamp_stufe(int(wp.get("stufe", 0))),
+            gesehen=int(wp.get("gesehen", 0)),
+            richtig=int(wp.get("richtig", 0)),
+            falsch=int(wp.get("falsch", 0)),
+        )
+        for wid, wp in roh.get("fortschritt", {}).items()
+    }
+    versuche = list(roh.get("versuche", []))
+
+    if "lerntage" in roh:
+        lerntage = {str(t) for t in roh["lerntage"]}
+    else:
+        lerntage = _lerntage_aus_versuchen(versuche)
+
+    # Version 3 hieß das Zeichen-Fach noch "hiragana" -> übernehmen.
+    zeichen = _faecher_laden(roh.get("zeichen", roh.get("hiragana", {})))
+
+    zeichen_reihen = {
+        str(satz): [str(r) for r in reihen]
+        for satz, reihen in roh.get("zeichen_reihen", {}).items()
+    }
+
+    return SavedData(
+        fortschritt=fortschritt,
+        versuche=versuche,
+        karteikarten=_faecher_laden(roh.get("karteikarten", {})),
+        zeichen=zeichen,
+        zeichen_reihen=zeichen_reihen,
+        tests={str(t) for t in roh.get("tests", [])},
+        lerntage=lerntage,
+        # Wer schon geübt hat, kennt die App und muss die Einführung nicht sehen.
+        einfuehrung_gesehen=bool(roh.get("einfuehrung_gesehen", bool(fortschritt))),
+    )
+
+
+def daten_zu_dict(data: SavedData) -> dict:
+    """Wandelt SavedData in ein Datenpaket (dict) um, das man als JSON speichern kann."""
+    return {
+        "version": DATEI_VERSION,
+        "fortschritt": {wid: asdict(wp) for wid, wp in data.fortschritt.items()},
+        # Nur die neuesten Versuche – sonst wird das Datenpaket (online!) immer größer.
+        "versuche": data.versuche[-MAX_VERSUCHE:],
+        "karteikarten": data.karteikarten,
+        "zeichen": data.zeichen,
+        "zeichen_reihen": data.zeichen_reihen,
+        "tests": sorted(data.tests),  # Mengen kennt JSON nicht -> sortierte Liste
+        "lerntage": sorted(data.lerntage),
+        "einfuehrung_gesehen": data.einfuehrung_gesehen,
+    }
+
+
 def load_progress(path: Path) -> SavedData:
-    """Lädt den gespeicherten Fortschritt.
+    """Lädt den gespeicherten Fortschritt aus einer Datei.
 
     Fehlt die Datei, starten wir einfach leer. Ist sie kaputt, wird sie
     als *.kaputt.json gesichert (nichts geht verloren) und wir starten leer
@@ -81,44 +143,8 @@ def load_progress(path: Path) -> SavedData:
     """
     if not path.exists():
         return SavedData()
-
     try:
-        roh = json.loads(path.read_text(encoding="utf-8"))
-        fortschritt = {
-            wid: WordProgress(
-                stufe=clamp_stufe(int(wp.get("stufe", 0))),
-                gesehen=int(wp.get("gesehen", 0)),
-                richtig=int(wp.get("richtig", 0)),
-                falsch=int(wp.get("falsch", 0)),
-            )
-            for wid, wp in roh.get("fortschritt", {}).items()
-        }
-        versuche = list(roh.get("versuche", []))
-
-        if "lerntage" in roh:
-            lerntage = {str(t) for t in roh["lerntage"]}
-        else:
-            lerntage = _lerntage_aus_versuchen(versuche)
-
-        # Version 3 hieß das Zeichen-Fach noch "hiragana" -> übernehmen.
-        zeichen = _faecher_laden(roh.get("zeichen", roh.get("hiragana", {})))
-
-        zeichen_reihen = {
-            str(satz): [str(r) for r in reihen]
-            for satz, reihen in roh.get("zeichen_reihen", {}).items()
-        }
-
-        return SavedData(
-            fortschritt=fortschritt,
-            versuche=versuche,
-            karteikarten=_faecher_laden(roh.get("karteikarten", {})),
-            zeichen=zeichen,
-            zeichen_reihen=zeichen_reihen,
-            tests={str(t) for t in roh.get("tests", [])},
-            lerntage=lerntage,
-            # Wer schon geübt hat, kennt die App und muss die Einführung nicht sehen.
-            einfuehrung_gesehen=bool(roh.get("einfuehrung_gesehen", bool(fortschritt))),
-        )
+        return daten_aus_dict(json.loads(path.read_text(encoding="utf-8")))
     except (json.JSONDecodeError, AttributeError, TypeError, ValueError, KeyError):
         sicherung = path.with_suffix(".kaputt.json")
         path.replace(sicherung)
@@ -131,7 +157,7 @@ def load_progress(path: Path) -> SavedData:
 
 
 def save_progress(path: Path, data: SavedData) -> None:
-    """Schreibt den Fortschritt auf die Festplatte.
+    """Schreibt den Fortschritt in eine Datei.
 
     Wir schreiben erst in eine Hilfsdatei und benennen sie dann um. So
     entsteht keine halbe Datei, falls das Programm mittendrin abbricht.
@@ -140,19 +166,8 @@ def save_progress(path: Path, data: SavedData) -> None:
         OSError: wenn nicht gespeichert werden kann (z. B. keine Schreibrechte).
     """
     path.parent.mkdir(parents=True, exist_ok=True)
-    inhalt = {
-        "version": DATEI_VERSION,
-        "fortschritt": {wid: asdict(wp) for wid, wp in data.fortschritt.items()},
-        "versuche": data.versuche,
-        "karteikarten": data.karteikarten,
-        "zeichen": data.zeichen,
-        "zeichen_reihen": data.zeichen_reihen,
-        "tests": sorted(data.tests),  # Mengen kennt JSON nicht -> sortierte Liste
-        "lerntage": sorted(data.lerntage),
-        "einfuehrung_gesehen": data.einfuehrung_gesehen,
-    }
     tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps(inhalt, ensure_ascii=False, indent=2), encoding="utf-8")
+    tmp.write_text(json.dumps(daten_zu_dict(data), ensure_ascii=False, indent=2), encoding="utf-8")
     tmp.replace(path)
 
 

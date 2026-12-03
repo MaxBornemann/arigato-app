@@ -31,7 +31,17 @@ from arigato.zeichen import (
     rate_zeichen,
     status_counts,
 )
-from seiten.gemeinsam import audio, daten, gehe_zu, gelernt, html, save, sprich, statuses
+from seiten.gemeinsam import (
+    audio,
+    daten,
+    gehe_zu,
+    gelernt,
+    html,
+    save,
+    sprich,
+    station_fertig_auswahl,
+    statuses,
+)
 
 SATZ_LABEL = {"hiragana": "あ Hiragana", "katakana": "ア Katakana", "kanji": "漢 Kanji"}
 
@@ -282,7 +292,8 @@ def zeichen_beantworten(richtig: bool | None, gewaehlt: str, weiss_nicht: bool, 
     }
     s.zeichen_hinweis = None
     if station is not None and not vorher and station_geschafft(station):
-        s.meldung = f"🎉 Station „{station.titel}“ geschafft! Die nächste Station ist frei."
+        # Nach dem nächsten „Weiter“ fragen wir, wie es weitergehen soll.
+        s.station_fertig = station.id
 
 
 def zeichen_ueben(pool: list, alle: list, station) -> None:
@@ -296,11 +307,19 @@ def zeichen_ueben(pool: list, alle: list, station) -> None:
     reihe = next(r for r in satz.reihen if r.id == z.reihe_id)
     nr = s.zeichen_nr
 
-    if station is not None and station_geschafft(station):
-        c1, c2 = st.columns(2)
-        c1.success("Station geschafft! ✓")
-        if c2.button("Zurück zum Lernpfad →", type="primary", width="stretch"):
-            gehe_zu("pfad")
+    # Station gerade geschafft? Dann fragen: weiter üben, zurück oder nächste Station?
+    if station is not None and s.station_fertig == station.id and s.zeichen_antwort is None:
+
+        def weiter_ueben() -> None:
+            s.station_fertig = None
+
+        station_fertig_auswahl(
+            f"Station „{station.titel}“ geschafft!",
+            "Alle neuen Zeichen sitzen. Die nächste Station ist jetzt frei.",
+            "🔁 Weiter üben",
+            weiter_ueben,
+        )
+        return
 
     # --- a) Neues Zeichen vorstellen -------------------------------------
     if task.ist_vorstellung:
@@ -421,10 +440,15 @@ def page_test() -> None:
             st.balloons()
         if bestanden:
             sprich(
-                "froh",
-                "やった！ Test bestanden!",
-                f"**{s.test_richtig} von {gesamt}** richtig. Die nächste Station ist frei.",
+                "froh", "やった！ Test bestanden!", f"**{s.test_richtig} von {gesamt}** richtig."
             )
+            station_fertig_auswahl(
+                f"„{station.titel}“ bestanden!",
+                "Die nächste Station ist jetzt frei.",
+                "🔁 Test wiederholen",
+                lambda: start_test(station.id),
+            )
+            return
         else:
             sprich(
                 "denkt",
@@ -434,7 +458,7 @@ def page_test() -> None:
                 "Übe die Zeichen noch etwas und versuch es nochmal!",
             )
         c1, c2 = st.columns(2)
-        if not bestanden and c1.button("Nochmal versuchen 🔁", type="primary", width="stretch"):
+        if c1.button("Nochmal versuchen 🔁", type="primary", width="stretch"):
             start_test(station.id)
             st.rerun()
         if c2.button("Zum Lernpfad", width="stretch"):

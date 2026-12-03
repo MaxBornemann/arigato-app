@@ -166,6 +166,33 @@ def flashcard_html(
 </div>""")
 
 
+FACH_NAMEN = {1: ("Neu & schwierig", "kommt oft"), 2: ("Im Lernen", "ab und zu"),
+              3: ("Sitzt", "selten")}  # fmt: skip
+
+
+def faecher_html(anzahl: dict[int, int], aktuelles_fach: int | None = None) -> str:
+    """Die drei Fächer der Lernkartei als Kästen mit Zahl, Erklärung und Balken.
+
+    Args:
+        anzahl:         Fach -> Anzahl Karten, z. B. {1: 5, 2: 3, 3: 1}
+        aktuelles_fach: Fach der gerade gezeigten Karte (wird hervorgehoben)
+    """
+    gesamt = sum(anzahl.values()) or 1  # nie durch 0 teilen
+    kaesten = []
+    for fach, (name, haeufigkeit) in FACH_NAMEN.items():
+        n = anzahl.get(fach, 0)
+        aktiv = " aktiv" if fach == aktuelles_fach else ""
+        hier = " · ⬅ diese Karte" if fach == aktuelles_fach else ""
+        kaesten.append(
+            f'<div class="fach fach-{fach}{aktiv}"><div class="fach-kopf">'
+            f'<span class="fach-name">Fach {fach}</span><span class="fach-zahl">{n}</span></div>'
+            f'<div class="fach-text">{name} · {haeufigkeit}{hier}</div>'
+            f'<div class="fach-balken"><div style="width:{100 * n / gesamt:.0f}%"></div>'
+            "</div></div>"
+        )
+    return f'<div class="faecher">{"".join(kaesten)}</div>'
+
+
 # ---------------------------------------------------------------------------
 # Lernpfad, Streak, Tabellen
 # ---------------------------------------------------------------------------
@@ -354,7 +381,7 @@ def dialog_audio_text(dialog: Dialog, words_by_id: dict[str, Word]) -> str:
 # ---------------------------------------------------------------------------
 
 
-def audio_html(text: str, beschriftung: str = "Anhören") -> str:
+def audio_html(text: str, beschriftung: str = "Anhören", dunkel: bool = False) -> str:
     """Eine kleine HTML-Seite mit einem 🔊-Knopf, der `text` auf Japanisch vorliest.
 
     Die Stimme kommt aus dem Browser (Web Speech API) – es werden keine
@@ -362,13 +389,35 @@ def audio_html(text: str, beschriftung: str = "Anhören") -> str:
     ein Hinweis. Die Seite wird in app.py mit st.components.v1.html eingebunden.
     """
     text_js = json.dumps(text)  # sicher in JavaScript einbetten (Anführungszeichen usw.)
+    # Farben passend zum Farbschema (der Knopf liegt in einem eigenen Rahmen,
+    # deshalb wirkt das CSS der App hier nicht).
+    rand, hinten, schrift, grau = (
+        ("#4A453C", "#26241F", "#EDE7DC", "#A79F92")
+        if dunkel
+        else ("#E8DCCB", "#FFFFFF", "#2B2B2B", "#8A8378")
+    )
     return f"""<div style="font-family:'M PLUS Rounded 1c',sans-serif;display:flex;
 align-items:center;gap:8px">
-<button id="knopf" style="border:2px solid #E8DCCB;background:#fff;border-radius:999px;
-padding:6px 16px;font-weight:700;font-size:15px;cursor:pointer">🔊 {escape(beschriftung)}</button>
-<span id="hinweis" style="font-size:12px;color:#8A8378"></span></div>
+<button id="knopf" style="border:2px solid {rand};background:{hinten};color:{schrift};
+border-radius:999px;padding:6px 16px;font-weight:700;font-size:15px;cursor:pointer">
+🔊 {escape(beschriftung)}</button>
+<span id="hinweis" style="font-size:12px;color:{grau}"></span></div>
 <script>
 const text = {text_js};
+// Farben sofort anpassen, wenn das Farbschema der App wechselt (siehe styles.THEMA_JS).
+function farbenAnpassen() {{
+  let thema = null;
+  try {{ thema = window.parent.document.documentElement.getAttribute("data-arigato-theme"); }}
+  catch (e) {{ return; }}
+  if (!thema) return;
+  const dunkel = thema === "dark";
+  const knopf = document.getElementById("knopf");
+  knopf.style.background = dunkel ? "#26241F" : "#FFFFFF";
+  knopf.style.color = dunkel ? "#EDE7DC" : "#2B2B2B";
+  knopf.style.borderColor = dunkel ? "#4A453C" : "#E8DCCB";
+}}
+farbenAnpassen();
+setInterval(farbenAnpassen, 400);
 // Manche Browser laden ihre Stimmen erst nach einer kurzen Zeit -> schon jetzt anfragen.
 if ("speechSynthesis" in window) {{ speechSynthesis.getVoices(); }}
 function japanischeStimme() {{

@@ -1,0 +1,20 @@
+# Farbschemata der App (Streamlit liest diese Datei automatisch).
+# Es gibt ein helles und ein dunkles Schema. Welches benutzt wird, richtet sich
+# nach den Einstellungen von Browser/Betriebssystem – oder man wählt es oben
+# rechts im Menü (⋮ → Settings) selbst aus.
+
+[theme.light]
+primaryColor = "#D7263D"
+backgroundColor = "#FBF7F0"
+secondaryBackgroundColor = "#F3EBDD"
+textColor = "#2B2B2B"
+
+[theme.dark]
+primaryColor = "#E8445A"
+backgroundColor = "#1B1A18"
+secondaryBackgroundColor = "#26241F"
+textColor = "#EDE7DC"
+
+[client]
+# Streamlits eigenes Seitenmenü ausblenden – die App hat ein eigenes Menü.
+showSidebarNavigation = false

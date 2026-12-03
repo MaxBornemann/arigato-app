@@ -42,10 +42,11 @@ import random
 import sys
 
 import streamlit as st
+import streamlit.components.v1 as components
 
 from arigato.content import ContentError
-from arigato.storage import SavedData, load_progress
-from arigato.styles import CSS
+from arigato.storage import SavedData
+from arigato.styles import THEMA_JS, css, nach_oben_js
 
 # ---------------------------------------------------------------------------
 # 0. Selbststart
@@ -64,11 +65,15 @@ if __name__ == "__main__" and not st.runtime.exists():
     sys.exit(streamlit_cli.main())
 
 st.set_page_config(page_title="Arigato – Japanisch lesen", page_icon="🐊", layout="centered")
-st.markdown(CSS, unsafe_allow_html=True)
+# Gestaltung passend zum Farbschema (hell oder dunkel) einsetzen.
+st.markdown(css(dunkel=st.context.theme.type == "dark"), unsafe_allow_html=True)
+# Unsichtbares Skript: schaltet die Farben sofort um, wenn das Farbschema wechselt.
+components.html(THEMA_JS, height=0)
 
 # Die Seiten erst NACH set_page_config importieren (Streamlit verlangt, dass
 # set_page_config der erste Streamlit-Befehl ist).
-from seiten.gemeinsam import daten, settings  # noqa: E402
+from seiten.anmeldung import page_anmeldung  # noqa: E402
+from seiten.gemeinsam import daten  # noqa: E402
 from seiten.karteikarten import page_flashcards  # noqa: E402
 from seiten.lektion import page_exercise, page_summary  # noqa: E402
 from seiten.lernpfad import page_path  # noqa: E402
@@ -93,13 +98,13 @@ except ContentError as fehler:
 # 2. Zustand anlegen
 # ---------------------------------------------------------------------------
 
-# Fortschritt von der Festplatte laden – aber nur beim allerersten Durchlauf.
+# Ohne Anmeldung gibt es nur die Anmeldeseite. Erst nach dem Anmelden liegt
+# der Fortschritt des Kontos in st.session_state.saved (siehe seiten/anmeldung.py).
 # (Die zweite Bedingung fängt einen alten Stand im Speicher ab, falls die App
 # während der Entwicklung mit einer älteren Programmversion lief.)
-if not isinstance(st.session_state.get("saved"), SavedData) or not hasattr(
-    st.session_state.saved, "zeichen"
-):
-    st.session_state.saved = load_progress(settings.fortschritt_pfad)
+if not st.session_state.get("benutzer") or not isinstance(st.session_state.get("saved"), SavedData):
+    page_anmeldung()
+    st.stop()
 
 # Alle übrigen Zustandsvariablen mit Startwerten anlegen, falls sie fehlen.
 # setdefault() setzt einen Wert nur, wenn es den Namen noch nicht gibt.
@@ -108,6 +113,7 @@ _STARTWERTE = {
     "rng": random.Random(),
     "meldung": None,  # kurze Erfolgsmeldung, die nach st.rerun() angezeigt wird
     "intro_seite": 0,  # Seite der Einführung
+    "station_fertig": None,  # Station, die gerade geschafft wurde (für die Abfrage „Wie weiter?“)
     # --- Lektion ---
     "session": None,
     "station_id": None,  # None = gemischte Wiederholung
@@ -170,6 +176,21 @@ if st.session_state.meldung:
 # ---------------------------------------------------------------------------
 
 seite = st.session_state.seite
+
+# Nach oben springen, wenn eine neue Seite oder ein neuer Übungsschritt beginnt.
+# (Sonst bliebe die alte Scroll-Position stehen und der Anfang der neuen Seite
+# läge außerhalb des Bildes – er wirkte „abgeschnitten“.)
+_ansicht = (
+    seite,
+    st.session_state.schritt,
+    st.session_state.zeichen_nr,
+    st.session_state.karte_nr,
+    st.session_state.test_index,
+)
+if st.session_state.get("letzte_ansicht") != _ansicht:
+    st.session_state.letzte_ansicht = _ansicht
+    components.html(nach_oben_js(str(_ansicht)), height=0)
+
 if seite == "uebung" and st.session_state.plan:
     page_exercise()
 elif seite == "ende" and st.session_state.session is not None:

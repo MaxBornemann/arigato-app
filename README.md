@@ -13,12 +13,18 @@ abreißen lässt.
 Was sich nach den Tests geändert hat und warum: siehe
 [`docs/verbesserungen.md`](docs/verbesserungen.md).
 
+## Online-Version
+
+Die App kann über einen Link im Internet laufen (Streamlit Community Cloud + Online-Datenbank
+Supabase für Konten und Fortschritt). Schritt-für-Schritt-Anleitung:
+[`docs/ONLINE_STELLEN.md`](docs/ONLINE_STELLEN.md).
+
 ## Starten
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt   # App + Test-Werkzeuge
 streamlit run app.py
 ```
 
@@ -31,7 +37,7 @@ dabei die Warnung „missing ScriptRunContext“.)
 Tests und Codeprüfung (CQ-01, CQ-02):
 
 ```bash
-pytest            # 86 Tests: Lernregeln, Inhalte, Pfad, Zeichen, Blöcke, Dialoge, Lexikon, Speicherung
+pytest            # 98 Tests: Lernregeln, Inhalte, Pfad, Zeichen, Blöcke, Dialoge, Lexikon, Konten, Speicherung
 ruff format .     # Code einheitlich formatieren
 ruff check .      # Stil- und Fehlerprüfung
 ```
@@ -41,7 +47,7 @@ ruff check .      # Stil- und Fehlerprüfung
 | Datei | Aufgabe | Streamlit? |
 |---|---|---|
 | `app.py` | Einstieg: Inhalte laden, Zustand anlegen, Seite wählen | ja |
-| `seiten/*.py` | eine Datei pro Seite (Lernpfad, Lektion, Zeichen, Karteikarten, Memory, Wortschatz, Lexikon, Statistik, Seitenleiste) | ja |
+| `seiten/*.py` | eine Datei pro Seite (Anmeldung, Lernpfad, Lektion, Zeichen, Karteikarten, Memory, Wortschatz, Lexikon, Statistik, Seitenleiste) | ja |
 | `arigato/learning.py` | Hilfestufen, Auswertung, Feedback, Wiederholung | nein |
 | `arigato/lektion.py` | Ablauf einer Lektion: abwechselnde Aufgaben, Memory, Dialog | nein |
 | `arigato/zeichen.py` | Hiragana, Katakana, Kanji lernen; automatische Reihen; Tests | nein |
@@ -50,6 +56,8 @@ ruff check .      # Stil- und Fehlerprüfung
 | `arigato/path.py` | Lernpfad (Stationen) und Aligatos Wachstum | nein |
 | `arigato/statistik.py` | Statistik, Lernstreak, Aligatos Laune | nein |
 | `arigato/lexikon.py` | Fragenfeld: Suche in den Theorie-Texten | nein |
+| `arigato/konten.py` | Regeln für Benutzername/Passwort, Passwort-Hash (PBKDF2) | nein |
+| `arigato/speicherort.py` | Konten speichern: lokal (Datei je Konto) oder online (Supabase) | nein |
 | `arigato/memory.py` | Memory-Spiel | nein |
 | `arigato/flashcards.py` | Lernkartei mit 3 Fächern | nein |
 | `arigato/content.py` | Inhalte laden, Kurzschreibweise für Sätze lesen, alles prüfen | nein |
@@ -124,6 +132,9 @@ alle Wörter mindestens Hilfestufe 2.
   Stationen: Ei, Baby, Kind, Jugendlich, Erwachsen, Reisebereit.
 - **Fragenfeld:** Offline-Suche in Titeln (5 Punkte), Stichwörtern (3) und Texten (1).
 - **Schummelschutz:** Während Übung und Test ist das Menü ausgeblendet.
+- **Station geschafft:** Sind die Anforderungen einer Station erfüllt, fragt die App, ob man wiederholen, zurück zum Lernpfad oder zur nächsten Station möchte.
+- **Benutzerkonten:** Benutzername 3–20 Zeichen, Passwort ab 6 Zeichen. Gespeichert wird nur ein Hash mit Salz (PBKDF2, 200.000 Runden) – nie das Passwort. Beim Anmelden gibt es für „Name unbekannt“ und „Passwort falsch“ dieselbe Meldung; jede Fehleingabe verzögert etwas.
+- **Darkmode:** Zwei Farbsätze (hell/dunkel) in `styles.py`; ein kleines Skript schaltet beim Wechsel des Farbschemas sofort um.
 
 ## Einstellungen
 
@@ -131,6 +142,7 @@ alle Wörter mindestens Hilfestufe 2.
 |---|---|---|
 | `ARIGATO_SESSION_LENGTH` | 10 | Wort-Aufgaben pro Lektion |
 | `ARIGATO_DATA` | `data/` | Ordner mit allen Inhaltsdateien |
-| `ARIGATO_SAVE` | `speicher/fortschritt.json` | Fortschrittsdatei |
+| `ARIGATO_KONTEN` | `speicher/konten/` | lokale Kontodateien (wenn keine Online-Datenbank) |
+| `ARIGATO_SAVE` | `speicher/fortschritt.json` | alte Fortschrittsdatei (kann ins erste Konto übernommen werden) |
 
 Maskottchen Aligato ist im Code selbst als SVG gezeichnet (`arigato/render.py`). Es werden keine fremden Bilder verwendet.

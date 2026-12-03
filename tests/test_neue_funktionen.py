@@ -154,10 +154,17 @@ def test_gesamtstatistik(words):
     assert sum(s.gesamt for s in stat.pro_schrift) == len(words)
 
 
-def test_aktivitaet_luekenlos():
+def test_aktivitaet_beginnt_am_ersten_lerntag():
+    # Heute zum ersten Mal gelernt -> nur heute, keine leeren Tage davor
+    heute = date(2026, 11, 26)
     versuche = [{"zeit": "2026-11-26T09:00:00"}, {"zeit": "2026-11-26T09:01:00"}]
-    tage = aktivitaet(versuche, date(2026, 11, 26), tage=3)
-    assert tage == [("2026-11-24", 0), ("2026-11-25", 0), ("2026-11-26", 2)]
+    assert aktivitaet(versuche, heute) == [("2026-11-26", 2)]
+    # Lücken zwischen zwei Lerntagen erscheinen mit 0
+    versuche.append({"zeit": "2026-11-24T08:00:00"})
+    assert aktivitaet(versuche, heute) == [("2026-11-24", 1), ("2026-11-25", 0), ("2026-11-26", 2)]
+    # Höchstens die letzten `tage` Tage, und ohne Antworten eine leere Liste
+    assert len(aktivitaet([{"zeit": "2026-10-01T08:00:00"}], heute, tage=14)) == 14
+    assert aktivitaet([], heute) == []
 
 
 # --- Memory -------------------------------------------------------------------------------

@@ -3,3 +3,4 @@ __pycache__/
 speicher/
 .pytest_cache/
 .ruff_cache/
+secrets.toml

@@ -17,7 +17,8 @@ PROJEKT_ORDNER = Path(__file__).resolve().parent.parent
 @dataclass(frozen=True)
 class Settings:
     daten_ordner: Path  # Ordner mit allen Inhaltsdateien (Wörter, Zeichen, Pfad, Lexikon)
-    fortschritt_pfad: Path
+    fortschritt_pfad: Path  # alte Fortschrittsdatei (vor den Benutzerkonten) – nur zum Übernehmen
+    konten_ordner: Path  # lokale Kontodateien (wenn keine Online-Datenbank eingerichtet ist)
     sitzungslaenge: int  # Wort-Aufgaben pro Lektion bzw. gemischter Wiederholung
 
 
@@ -33,5 +34,6 @@ def load_settings() -> Settings:
         fortschritt_pfad=Path(
             os.getenv("ARIGATO_SAVE", PROJEKT_ORDNER / "speicher" / "fortschritt.json")
         ),
+        konten_ordner=Path(os.getenv("ARIGATO_KONTEN", PROJEKT_ORDNER / "speicher" / "konten")),
         sitzungslaenge=laenge,
     )

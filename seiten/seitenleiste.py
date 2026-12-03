@@ -3,21 +3,21 @@
 from __future__ import annotations
 
 from datetime import date
+from html import escape
 
 import streamlit as st
 
 from arigato.path import WACHSTUM_NAMEN, stationen_bis_wachstum, wachstum
 from arigato.render import mascot_svg, streak_html
 from arigato.statistik import LAUNE_TEXTE, aktueller_streak, aligato_laune, heute_gelernt
-from arigato.storage import reset_progress
-from seiten.gemeinsam import gehe_zu, html, settings, statuses
+from arigato.storage import SavedData
+from seiten.gemeinsam import gehe_zu, html, save, statuses
 
 # Menü: (Seiten-Name, Beschriftung)
 NAVIGATION = [
     ("pfad", "🗺️ Lernpfad"),
     ("zeichen", "あ Zeichen lernen"),
     ("karten", "🃏 Karteikarten"),
-    ("memory", "🧩 Memory"),
     ("wortschatz", "📚 Wortschatz"),
     ("lexikon", "❓ Fragen & Theorie"),
     ("statistik", "📊 Statistik"),
@@ -83,9 +83,22 @@ def seitenleiste() -> None:
                 gehe_zu(seiten_name)
 
         st.divider()
-        with st.expander("Fortschritt zurücksetzen"):
-            sicher = st.checkbox("Ja, ich möchte alles löschen")
-            if st.button("Zurücksetzen", disabled=not sicher):
-                reset_progress(settings.fortschritt_pfad)
-                st.session_state.clear()
-                st.rerun()
+        konto_bereich()
+
+
+def konto_bereich() -> None:
+    """Angemeldetes Konto, Abmelden und Fortschritt zurücksetzen."""
+    s = st.session_state
+    html(f'<div class="benutzer-zeile">👤 Angemeldet als <b>{escape(s.benutzer)}</b></div>')
+    if st.button("Abmelden", width="stretch", key="abmelden"):
+        s.clear()  # alles vergessen – der Fortschritt ist ja gespeichert
+        st.rerun()
+    with st.expander("Fortschritt zurücksetzen"):
+        sicher = st.checkbox("Ja, ich möchte meinen ganzen Fortschritt löschen")
+        if st.button("Zurücksetzen", disabled=not sicher):
+            name = s.benutzer
+            s.clear()
+            s.benutzer = name
+            s.saved = SavedData()
+            save()  # das leere Datenpaket für dieses Konto speichern
+            st.rerun()
