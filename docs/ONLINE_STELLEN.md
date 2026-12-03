@@ -73,7 +73,7 @@ selbst machen (am einfachsten jeweils „Mit GitHub anmelden“).
    - **Main file path:** `app.py`
    - **App URL:** z. B. `arigato-gruppe2` (wird zu `https://arigato-gruppe2.streamlit.app`)
 4. **„Advanced settings“** öffnen:
-   - **Python version:** 3.12
+   - **Python version:** die Voreinstellung lassen (bei uns lief es mit 3.14)
    - **Secrets:** Folgendes einfügen und mit euren Werten aus Teil 1 ausfüllen
      (Vorlage: [`.streamlit/secrets.toml.example`](../.streamlit/secrets.toml.example)):
 
