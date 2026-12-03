@@ -9,13 +9,32 @@ Ihr braucht zwei kostenlose Dienste:
 | Dienst | Wofür? |
 |---|---|
 | **Supabase** | Online-Datenbank: speichert Benutzerkonten und Lernfortschritt dauerhaft |
-| **Streamlit Community Cloud** | startet die App direkt aus eurem GitHub-Repository |
+| **Streamlit Community Cloud** | startet die App aus einem GitHub-Repository |
+
+**Zwei Repositorys:** Entwickelt und dokumentiert wird weiterhin im Repository der
+Organisation (`ProfReusch2026GDP/Gruppe-02-Japanisch`). Die Streamlit Cloud wird aber mit
+einem eigenen **Deployment-Repository** in einem persönlichen GitHub-Konto verbunden
+(`MaxBornemann/arigato-app`) – so wurde es mit dem Professor abgesprochen. Das
+Deployment-Repository ist nur eine Kopie des App-Ordners; das Skript
+`App_veroeffentlichen.bat` (im Hauptordner des Organisations-Repositorys) aktualisiert sie.
 
 > Warum zwei Dienste? Die Streamlit Cloud löscht lokale Dateien bei jedem Neustart der App.
 > Ohne Datenbank wären alle Konten und Fortschritte nach einem Neustart weg.
 
 Dauer: ca. 15 Minuten. Die Anmeldungen bei beiden Diensten muss eine Person aus der Gruppe
 selbst machen (am einfachsten jeweils „Mit GitHub anmelden“).
+
+---
+
+## Teil 0: Deployment-Repository anlegen (einmalig)
+
+1. Auf **https://github.com/new** gehen (angemeldet als `MaxBornemann`).
+2. **Repository name:** `arigato-app`
+3. **Public** oder **Private** – beides funktioniert mit der Streamlit Cloud.
+4. **Nichts** ankreuzen (kein README, keine .gitignore, keine Lizenz) – das Repository muss leer sein.
+5. „Create repository“.
+6. Im Organisations-Repository auf **`App_veroeffentlichen.bat`** doppelklicken.
+   Danach liegt die App im Deployment-Repository (mit `app.py` ganz oben).
 
 ---
 
@@ -45,16 +64,13 @@ selbst machen (am einfachsten jeweils „Mit GitHub anmelden“).
 
 ## Teil 2: App bei der Streamlit Community Cloud starten
 
-1. Auf **https://share.streamlit.io** gehen → mit GitHub anmelden.
-   - Streamlit fragt nach Zugriff auf eure GitHub-Repositorys. Weil das Repository der
-     Organisation **ProfReusch2026GDP** gehört, muss der Zugriff für diese Organisation
-     erlaubt werden. Falls ihr dort keine Rechte habt, muss die Person mit Admin-Rechten
-     (vermutlich der Professor) den Zugriff bestätigen.
+1. Auf **https://share.streamlit.io** gehen → mit GitHub anmelden (als `MaxBornemann`)
+   und Streamlit den Zugriff auf eure persönlichen Repositorys erlauben.
 2. **„Create app“** → „Deploy a public app from GitHub“ (bzw. „Yup, I have an app“).
 3. Ausfüllen:
-   - **Repository:** `ProfReusch2026GDP/Gruppe-02-Japanisch`
+   - **Repository:** `MaxBornemann/arigato-app`
    - **Branch:** `main`
-   - **Main file path:** `arigato-app/arigato-app/app.py`
+   - **Main file path:** `app.py`
    - **App URL:** z. B. `arigato-gruppe2` (wird zu `https://arigato-gruppe2.streamlit.app`)
 4. **„Advanced settings“** öffnen:
    - **Python version:** 3.12
@@ -77,10 +93,15 @@ Rechner“, stimmen die Secrets nicht (Schreibweise prüfen, dann „Reboot app�
 
 ---
 
-## Danach: Änderungen am Code
+## Danach: Änderungen veröffentlichen
 
-Die Streamlit Cloud beobachtet euer GitHub-Repository. Sobald ihr etwas auf `main`
-hochladet (Push), aktualisiert sich die Online-App nach kurzer Zeit von selbst.
+1. Wie gewohnt im **Organisations-Repository** entwickeln, committen und pushen.
+2. Doppelklick auf **`App_veroeffentlichen.bat`**.
+3. Die Streamlit Cloud bemerkt die Änderung im Deployment-Repository und aktualisiert die
+   Online-App nach 1–2 Minuten von selbst.
+
+Im Deployment-Repository bitte nie etwas von Hand ändern – es wird bei jedem
+Veröffentlichen aus dem Organisations-Repository überschrieben.
 
 ## Gut zu wissen
 
