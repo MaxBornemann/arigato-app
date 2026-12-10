@@ -257,7 +257,13 @@ def choose_next_task(
         progress: gespeicherter Fortschritt je Wort-ID
         rng:      Zufallsgenerator (in Tests mit festem Startwert)
         art:      gewünschte Aufgabenart: "lesen" (Standard), "hoeren" oder "bloecke"
+
+    Raises:
+        ValueError: wenn `words` leer ist (z. B. noch keine Wörter freigeschaltet).
+                    Die Oberfläche prüft das VORHER und zeigt einen Hinweis.
     """
+    if not words:
+        raise ValueError("Es gibt noch keine Wörter zum Üben.")
     letztes = session.gezeigt[-1] if session.gezeigt else None
     nach_id = {w.id: w for w in words}
 

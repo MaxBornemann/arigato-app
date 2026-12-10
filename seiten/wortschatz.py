@@ -9,7 +9,7 @@ from __future__ import annotations
 import streamlit as st
 
 from arigato.content import SCHRIFT_REIHENFOLGE
-from arigato.eingabe import normalisiere_deutsch
+from arigato.eingabe import passt_zur_suche
 from arigato.learning import WordProgress
 from arigato.render import characters_html, sentence_html, table_html, word_html
 from seiten.gemeinsam import audio, daten, html, sprich, stufen_punkte, zerlegung_von
@@ -59,19 +59,13 @@ def page_wortschatz() -> None:
             return False
         if stufe and w.schwierigkeit != stufe:
             return False
-        if suche.strip():
-            text = suche.strip().lower()
-            return (
-                text in w.wort
-                or text in w.lesung
-                or text in w.romaji.lower()
-                or normalisiere_deutsch(text) in normalisiere_deutsch(w.bedeutung)
-            )
-        return True
+        # Die Suche selbst steht in arigato/eingabe.py (dort auch getestet).
+        return passt_zur_suche(w, suche)
 
     treffer = [w for w in d.course.words if passt(w)]
-    st.caption(f"{len(treffer)} Wörter gefunden")
+    st.caption(f"{len(treffer)} {'Wort' if len(treffer) == 1 else 'Wörter'} gefunden")
     if not treffer:
+        st.info("Kein Wort gefunden. Versuch es auf Deutsch, in Romaji oder in Kana.")
         return
 
     html(

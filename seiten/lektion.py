@@ -79,19 +79,30 @@ SCHRITT_NAMEN = {
 # ---------------------------------------------------------------------------
 
 
-def start_lektion(station_id: str | None) -> None:
-    """Startet eine Lektion (oder die gemischte Wiederholung, wenn station_id None ist)."""
+def start_lektion(station_id: str | None) -> bool:
+    """Startet eine Lektion (oder die gemischte Wiederholung, wenn station_id None ist).
+
+    Returns:
+        True, wenn die Lektion gestartet wurde. False, wenn es (noch) keine Wörter
+        gibt – dann bleibt ALLES unverändert, und die App ist weiter normal nutzbar.
+        (Früher wurde zuerst auf die Übungsseite gewechselt und erst danach
+        festgestellt, dass es keine Wörter gibt. Dann hing die App in einer
+        „halben“ Übung fest.)
+    """
     d, s = daten(), st.session_state
     if station_id is None:
-        s.pool = unlocked_word_ids(statuses())
+        pool = unlocked_word_ids(statuses())
         plan = build_plan(settings.sitzungslaenge, 0, mit_dialog=False)
     else:
         station = d.stations_by_id[station_id]
-        s.pool = list(station.woerter)
+        pool = list(station.woerter)
         # Höchstens 2 Wort-Aufgaben pro Wort, sonst wird es langweilig.
-        laenge = min(settings.sitzungslaenge, 2 * len(s.pool))
-        plan = build_plan(laenge, len(s.pool), mit_dialog=station.dialog is not None)
+        laenge = min(settings.sitzungslaenge, 2 * len(pool))
+        plan = build_plan(laenge, len(pool), mit_dialog=station.dialog is not None)
+    if not pool:
+        return False  # erst prüfen, DANN den Zustand ändern
 
+    s.pool = pool
     s.plan = plan
     s.schritt = 0
     s.station_id = station_id
@@ -102,6 +113,7 @@ def start_lektion(station_id: str | None) -> None:
     s.memory_zuege = None
     s.seite = "uebung"
     schritt_vorbereiten()
+    return True
 
 
 def vergleichs_woerter() -> list:
@@ -187,7 +199,14 @@ def handle_answer(
 
 def page_exercise() -> None:
     s = st.session_state
+    if s.schritt >= len(s.plan):  # Sicherheitsnetz: Plan ist schon zu Ende
+        s.seite = "ende"
+        st.rerun()
     schritt = s.plan[s.schritt]
+    if schritt in WORT_SCHRITTE and s.task is None:
+        # Sicherheitsnetz: Ohne Aufgabe kann nichts angezeigt werden (z. B. alter,
+        # unvollständiger Zustand). Dann zurück zum Lernpfad statt abzustürzen.
+        gehe_zu("pfad")
     beschriftung = SCHRITT_NAMEN.get(schritt, schritt)
     st.progress(
         (s.schritt + 1) / len(s.plan),

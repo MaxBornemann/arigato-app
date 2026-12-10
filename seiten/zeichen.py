@@ -17,15 +17,19 @@ from arigato.render import kana_card_html, kana_row_html
 from arigato.storage import log_attempt
 from arigato.zeichen import (
     ART_EINGABE,
+    ART_HOER_WAHL,
     ART_ZEICHEN_WAHL,
     TEST_BESTEHEN,
     ZeichenReihe,
+    aussprache_text,
     auto_reihen,
+    beispielwort,
     check_zeichen_answer,
     choose_zeichen,
     introduce_zeichen,
     is_new,
     ist_bestanden,
+    make_erste_uebung,
     make_test,
     make_zeichen_task,
     rate_zeichen,
@@ -80,7 +84,9 @@ def start_test(station_id: str) -> None:
 
 def _frage_und_karte(task, z) -> None:
     """Zeigt die große Karte und die Frage passend zur Aufgabenart."""
-    if task.art == ART_ZEICHEN_WAHL:
+    if task.art == ART_HOER_WAHL:
+        _hoer_frage(z)
+    elif task.art == ART_ZEICHEN_WAHL:
         html(kana_card_html(z.antwort, japanisch=False))
         st.markdown(
             "**Welches Kanji bedeutet das?**"
@@ -94,6 +100,26 @@ def _frage_und_karte(task, z) -> None:
         )
 
 
+def _hoer_frage(z) -> None:
+    """Höraufgabe: Das Zeichen wird vorgelesen, die Lösung ist verdeckt.
+
+    Nicht jedes Gerät hat eine japanische Stimme. Deshalb gibt es den Knopf
+    „Kein Ton?“: Dann steht die Umschrift auf der Karte, und die Aufgabe wird
+    zu „Welches Zeichen liest man so?“. So kommt niemand nicht weiter.
+    """
+    s = st.session_state
+    if s.zeichen_ohne_ton:
+        html(kana_card_html(z.antwort, japanisch=False))
+        st.markdown("**Welches Zeichen liest man so?**")
+        return
+    html(kana_card_html("🔊 ？", japanisch=False))
+    st.markdown("**Hör genau hin: Welches Zeichen hörst du?**")
+    audio(aussprache(z)[0], "Anhören", tempo=0.7)
+    if st.button("🔇 Kein Ton? Umschrift zeigen", key=f"ohne_ton_{s.zeichen_nr}"):
+        s.zeichen_ohne_ton = True
+        st.rerun()
+
+
 def _loesung_text(z) -> str:
     if z.ist_kanji:
         lesungen = f" (Lesungen: {z.lesungen})" if z.lesungen else ""
@@ -101,14 +127,70 @@ def _loesung_text(z) -> str:
     return f"**{z.zeichen}** liest man **{z.antwort}**."
 
 
-def _audio_text(z) -> str | None:
-    """Was vorgelesen wird: bei Kana das Zeichen, bei Kanji die erste Kun-Lesung."""
+def aussprache(z) -> tuple[str | None, str]:
+    """Was beim 🔊-Knopf vorgelesen wird – und eine Erklärung dazu.
+
+    Kana:  Zeichen + Beispielwort + Zeichen, z. B. „あ。あさ の あ。“
+           (ein einzelnes Zeichen allein klingt oft abgehackt).
+    Kanji: die erste Kun-Lesung (die japanische Lesung).
+
+    Returns:
+        (Text zum Vorlesen oder None, Erklärung für die Anzeige – oder "")
+    """
     if not z.ist_kanji:
-        return z.zeichen
+        beispiel = beispielwort(z, daten().course.words)
+        if beispiel is None:
+            return aussprache_text(z), f"Du hörst: {z.zeichen} – zweimal."
+        return (
+            aussprache_text(z, beispiel),
+            f"Du hörst: {z.zeichen} · {beispiel.lesung} ({beispiel.romaji} = "
+            f"{beispiel.bedeutung}) · {z.zeichen}",
+        )
     if "/" in z.lesungen:
         kun = z.lesungen.split("/")[1].split(",")[0]
-        return kun.replace("(", "").replace(")", "").strip() or None
-    return z.lesungen.split(",")[0].strip() or None
+        return kun.replace("(", "").replace(")", "").strip() or None, ""
+    return z.lesungen.split(",")[0].strip() or None, ""
+
+
+def zeichen_audio(z) -> None:
+    """🔊-Knopf für ein Zeichen (langsam) mit kleiner Erklärung darunter."""
+    vorlesen, erklaerung = aussprache(z)
+    if vorlesen is None:
+        return
+    audio(vorlesen, "Aussprache anhören", tempo=0.7)
+    if erklaerung:
+        st.caption(erklaerung)
+
+
+def lernschritte(aktiv: int) -> None:
+    """Zeigt, wo man beim Lernen eines NEUEN Zeichens gerade steht.
+
+    ① Kennenlernen -> ② Ausprobieren -> ③ Weiter üben (gemischt mit den anderen)
+    """
+    namen = ["① Kennenlernen", "② Ausprobieren", "③ Weiter üben"]
+    teile = [f"**{n}**" if i == aktiv else n for i, n in enumerate(namen)]
+    st.caption(" → ".join(teile))
+
+
+def stufen_erklaerung() -> None:
+    """Erklärt die Lernstände neu / im Lernen / gelernt / sicher (aufklappbar)."""
+    with st.expander("ℹ️ Was bedeuten „neu“, „im Lernen“, „gelernt“ und „sicher“?"):
+        st.markdown(
+            "Jedes Zeichen liegt in einem von drei **Fächern** – wie bei einer Lernkartei:\n\n"
+            "| Stand | Fach | Was heißt das? |\n"
+            "|---|---|---|\n"
+            "| **neu** | – | noch nicht vorgestellt |\n"
+            "| **im Lernen** | 1 | gerade kennengelernt oder zuletzt falsch beantwortet |\n"
+            "| **im Lernen**, aber schon **gelernt** | 2 | einmal ohne Hilfe richtig – "
+            "zählt für die Station |\n"
+            "| **sicher** | 3 | zweimal ohne Hilfe richtig, ohne Fehler dazwischen |\n\n"
+            "Richtig ohne Hilfe → ein Fach weiter. Falsch → zurück in Fach 1.\n\n"
+            "**Eine Station ist geschafft**, wenn alle ihre neuen Zeichen *gelernt* sind "
+            "(mindestens Fach 2). Sie müssen also noch nicht *sicher* sein – die Zeichen "
+            "kommen in den nächsten Stationen und Tests immer wieder dran.\n\n"
+            "**Was solltest du wiederholen?** Alles, was noch *im Lernen* ist. Die App "
+            "wählt diese Zeichen beim Üben automatisch häufiger aus."
+        )
 
 
 def zeichen_tabelle(satz_id: str) -> None:
@@ -121,6 +203,7 @@ def zeichen_tabelle(satz_id: str) -> None:
         f'<span class="kana-lernen"></span>im Lernen ({zaehler["lernen"]})'
         f'<span class="kana-sicher"></span>sicher ({zaehler["sicher"]})</div>'
     )
+    stufen_erklaerung()
 
     def status(zeichen: str) -> str:
         if is_new(faecher, zeichen):
@@ -216,6 +299,14 @@ def page_zeichen() -> None:
         text=f"{zaehler['sicher']} von {len(pool)} Zeichen sicher · "
         f"{zaehler['lernen']} im Lernen · {zaehler['neu']} neu",
     )
+    if station is not None:
+        # Für die Station zählt „gelernt“ (Fach 2), nicht „sicher“ (Fach 3).
+        status = next(x for x in statuses() if x.station.id == station.id)
+        st.caption(
+            f"Für diese Station: **{status.erledigt} von {status.gesamt}** neuen Zeichen "
+            "gelernt (mindestens Fach 2)."
+        )
+    stufen_erklaerung()
     zeichen_ueben(pool, satz.alle, station)
 
 
@@ -258,6 +349,7 @@ def naechste_zeichen_aufgabe(pool: list, alle: list, letzte: str | None) -> None
     s.zeichen_antwort = None
     s.zeichen_hilfe = False
     s.zeichen_hinweis = None
+    s.zeichen_ohne_ton = False
     s.zeichen_nr += 1
 
 
@@ -280,7 +372,10 @@ def zeichen_beantworten(richtig: bool | None, gewaehlt: str, weiss_nicht: bool, 
         return
     vorher = station is not None and station_geschafft(station)
     zeichen = s.zeichen_task.zeichen
-    fach = rate_zeichen(s.saved.zeichen, zeichen, richtig, hilfe=s.zeichen_hilfe)
+    # Die Aufgabe direkt nach der Vorstellung („Ausprobieren“) zählt wie eine
+    # Antwort mit Hilfe: Richtig -> Fach bleibt, falsch -> Fach 1.
+    hilfe = s.zeichen_hilfe or s.zeichen_task.direkt
+    fach = rate_zeichen(s.saved.zeichen, zeichen, richtig, hilfe=hilfe)
     log_attempt(s.saved, zeichen, "richtig" if richtig else "falsch", fach, art="zeichen")
     gelernt()
     save()
@@ -315,7 +410,10 @@ def zeichen_ueben(pool: list, alle: list, station) -> None:
 
         station_fertig_auswahl(
             f"Station „{station.titel}“ geschafft!",
-            "Alle neuen Zeichen sitzen. Die nächste Station ist jetzt frei.",
+            "Alle neuen Zeichen dieser Station sind **gelernt** (jedes mindestens einmal "
+            "ohne Hilfe richtig erkannt). Die nächste Station ist jetzt frei. Zeichen, die "
+            "noch „im Lernen“ sind, kommen beim Weiterüben und in den nächsten Stationen "
+            "wieder dran, bis sie „sicher“ sind.",
             "🔁 Weiter üben",
             weiter_ueben,
         )
@@ -324,6 +422,7 @@ def zeichen_ueben(pool: list, alle: list, station) -> None:
     # --- a) Neues Zeichen vorstellen -------------------------------------
     if task.ist_vorstellung:
         unter = f"bedeutet: **{z.antwort}**" if z.ist_kanji else f"gesprochen: **{z.antwort}**"
+        lernschritte(0)  # zeigt: ① Kennenlernen (aktiv) → ② Ausprobieren → ③ Weiter üben
         html(kana_card_html(z.zeichen, unter, neu=True))
         text = f"💡 {z.merkhilfe}" if z.merkhilfe else ""
         if z.lesungen:
@@ -331,21 +430,36 @@ def zeichen_ueben(pool: list, alle: list, station) -> None:
         if reihe.hinweis:
             text += f" ℹ️ {reihe.hinweis}"
         sprich("hallo", f"Neues Zeichen: {z.zeichen} = {z.antwort}", text)
-        if (vorlesen := _audio_text(z)) is not None:
-            audio(vorlesen)
-        if st.button("Verstanden – jetzt üben →", type="primary", width="stretch"):
+        zeichen_audio(z)
+        st.caption(
+            "So geht es weiter: Gleich kommt **eine kurze Aufgabe zu genau diesem Zeichen**"
+            + ("" if z.ist_kanji else " (du hörst es und wählst es aus)")
+            + ". Danach mischt es sich unter die anderen Zeichen und kommt immer wieder "
+            "dran, bis es sitzt."
+        )
+        if st.button("Verstanden – kurz ausprobieren →", type="primary", width="stretch"):
             introduce_zeichen(s.saved.zeichen, z.zeichen)
             gelernt()
             save()
+            # Keine zufällige nächste Aufgabe, sondern eine zu GENAU diesem Zeichen.
             naechste_zeichen_aufgabe(pool, alle, z.zeichen)
+            s.zeichen_task = make_erste_uebung(z, alle, s.rng)
             st.rerun()
         return
 
     # --- b) Antwort wurde gegeben -> Ergebnis zeigen ----------------------
     if s.zeichen_antwort is not None:
         erg = s.zeichen_antwort
+        if task.direkt:
+            lernschritte(1)
         html(kana_card_html(z.zeichen, f"**{z.antwort}**"))
-        if erg["richtig"]:
+        if task.direkt and erg["richtig"]:
+            titel, stimmung = "Gut erkannt! すごい！", "froh"
+            text = (
+                _loesung_text(z) + " Damit es wirklich sitzt, kommt das Zeichen gleich "
+                "zwischen den anderen noch ein paar Mal dran."
+            )
+        elif erg["richtig"]:
             titel, stimmung = "Richtig! すごい！", "froh"
             text = _loesung_text(z) + " "
             text += (
@@ -360,16 +474,22 @@ def zeichen_ueben(pool: list, alle: list, station) -> None:
             text += _loesung_text(z)
             if z.merkhilfe:
                 text += f" 💡 {z.merkhilfe}"
-            text += " Das Zeichen kommt zurück in Fach 1."
+            text += (
+                " Kein Problem – das Zeichen kommt gleich noch einmal."
+                if task.direkt
+                else " Das Zeichen kommt zurück in Fach 1."
+            )
         sprich(stimmung, titel, text)
-        if (vorlesen := _audio_text(z)) is not None:
-            audio(vorlesen)
-        if st.button("Weiter →", type="primary", width="stretch"):
+        zeichen_audio(z)
+        weiter = "Weiter üben →" if task.direkt else "Weiter →"
+        if st.button(weiter, type="primary", width="stretch"):
             naechste_zeichen_aufgabe(pool, alle, z.zeichen)
             st.rerun()
         return
 
     # --- c) Aufgabe stellen ------------------------------------------------
+    if task.direkt:
+        lernschritte(1)
     _frage_und_karte(task, z)
     if task.art == ART_EINGABE:
         with st.form(key=f"zeichen_form_{nr}", border=False):

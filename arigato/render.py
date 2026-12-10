@@ -381,14 +381,21 @@ def dialog_audio_text(dialog: Dialog, words_by_id: dict[str, Word]) -> str:
 # ---------------------------------------------------------------------------
 
 
-def audio_html(text: str, beschriftung: str = "Anhören", dunkel: bool = False) -> str:
+def audio_html(
+    text: str, beschriftung: str = "Anhören", dunkel: bool = False, tempo: float = 0.85
+) -> str:
     """Eine kleine HTML-Seite mit einem 🔊-Knopf, der `text` auf Japanisch vorliest.
 
     Die Stimme kommt aus dem Browser (Web Speech API) – es werden keine
     Audiodateien gebraucht. Ist keine japanische Stimme installiert, erscheint
     ein Hinweis. Die Seite wird in app.py mit st.components.v1.html eingebunden.
+
+    Args:
+        tempo: Sprechgeschwindigkeit (1.0 = normal). Einzelne Zeichen lesen wir
+               langsamer vor (0.7), damit sie nicht abgehackt klingen.
     """
     text_js = json.dumps(text)  # sicher in JavaScript einbetten (Anführungszeichen usw.)
+    tempo_js = json.dumps(float(tempo))
     # Farben passend zum Farbschema (der Knopf liegt in einem eigenen Rahmen,
     # deshalb wirkt das CSS der App hier nicht).
     rand, hinten, schrift, grau = (
@@ -431,15 +438,18 @@ document.getElementById("knopf").onclick = () => {{
   }}
   const satz = new SpeechSynthesisUtterance(text);
   satz.lang = "ja-JP";
-  satz.rate = 0.85;
+  satz.rate = {tempo_js};
   const stimme = japanischeStimme();
   if (stimme) {{ satz.voice = stimme; }}
   else if (speechSynthesis.getVoices().length > 0) {{
     // Stimmen sind geladen, aber keine japanische dabei -> Hinweis anzeigen.
     hinweis.textContent = "Keine japanische Stimme gefunden – siehe Lexikon „Audio“.";
   }}
+  // Eine eventuell noch laufende Ausgabe beenden. Danach kurz warten: Manche
+  // Browser (z. B. Chrome) schneiden sonst den ANFANG des neuen Textes ab –
+  // bei einem einzelnen Zeichen bliebe dann fast nichts übrig.
   speechSynthesis.cancel();
-  speechSynthesis.speak(satz);
+  setTimeout(() => speechSynthesis.speak(satz), 150);
 }};
 </script>"""
 

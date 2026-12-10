@@ -178,9 +178,12 @@ def ist_dunkel() -> bool:
         return False
 
 
-def audio(text: str, beschriftung: str = "Anhören") -> None:
-    """Ein 🔊-Knopf, der `text` vorliest (Sprachausgabe des Browsers)."""
-    components.html(audio_html(text, beschriftung, ist_dunkel()), height=46)
+def audio(text: str, beschriftung: str = "Anhören", tempo: float = 0.85) -> None:
+    """Ein 🔊-Knopf, der `text` vorliest (Sprachausgabe des Browsers).
+
+    tempo: Sprechgeschwindigkeit (1.0 = normal, kleiner = langsamer)
+    """
+    components.html(audio_html(text, beschriftung, ist_dunkel(), tempo), height=46)
 
 
 def html(inhalt: str) -> None:
@@ -254,8 +257,12 @@ def memory_spielfeld(game: MemoryGame, schluessel: str) -> str | None:
         f"**Züge:** {game.zuege}"
     )
     spalten_pro_reihe = 4
+    # Der Rahmen (container) bekommt einen key -> CSS-Klasse "st-key-memfeld_…".
+    # Darüber sorgt styles.py dafür, dass auf dem Handy ZWEI Karten nebeneinander
+    # stehen (Streamlit würde die Spalten sonst alle untereinander stapeln).
+    feld = st.container(key=f"memfeld_{schluessel}")
     for start in range(0, len(game.karten), spalten_pro_reihe):
-        spalten = st.columns(spalten_pro_reihe)
+        spalten = feld.columns(spalten_pro_reihe)
         for versatz, spalte in enumerate(spalten):
             i = start + versatz
             if i >= len(game.karten):

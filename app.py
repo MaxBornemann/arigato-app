@@ -135,6 +135,7 @@ _STARTWERTE = {
     "zeichen_antwort": None,
     "zeichen_hilfe": False,
     "zeichen_hinweis": None,
+    "zeichen_ohne_ton": False,  # Höraufgabe: „Kein Ton?“ gedrückt -> Umschrift zeigen
     "zeichen_nr": 0,
     "test_station": None,
     "test_aufgaben": [],

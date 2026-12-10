@@ -12,14 +12,20 @@ Lernregeln (bitte so im Bericht dokumentieren):
       Ein Zeichen, das noch in keinem Fach liegt, ist NEU.
     - Neue Zeichen werden zuerst VORGESTELLT (Zeichen + Antwort + Merkhilfe)
       und danach in Fach 1 gelegt.
+    - Direkt nach der Vorstellung kommt EINE Aufgabe zu genau diesem Zeichen
+      („Ausprobieren“): bei Kana eine Höraufgabe („Welches Zeichen hörst du?“),
+      bei Kanji „Was bedeutet das?“. Sie ändert das Fach NICHT – man hat das
+      Zeichen ja gerade erst gesehen. Danach mischt es sich unter die anderen.
     - Höchstens NEU_GLEICHZEITIG Zeichen werden gleichzeitig gelernt.
       Erst wenn eines davon sitzt (Fach 3), kommt ein neues dazu.
     - Richtig ohne Merkhilfe -> ein Fach weiter. Richtig MIT Merkhilfe ->
       Fach bleibt. Falsch -> zurück in Fach 1.
     - Die Aufgabenart hängt vom Fach ab (immer schwerer):
-        Fach 1: Antwort auswählen ODER Zeichen auswählen (Multiple Choice)
-        Fach 2: zufällig eine der drei Arten
+        Fach 1: Antwort auswählen, Zeichen auswählen oder Hören (Multiple Choice)
+        Fach 2: zufällig eine dieser Arten oder Eintippen
         Fach 3: Antwort selbst eintippen ODER Zeichen auswählen
+      „Hören“ = das Zeichen wird vorgelesen, man wählt das passende Zeichen.
+      Das gibt es nur bei Kana (bei Kanji wird ja die Bedeutung gelernt).
     - Reihen kommen AUTOMATISCH nacheinander dazu: Sobald alle Zeichen der
       bisherigen Reihen gelernt sind (mindestens Fach 2), kommt die nächste
       Reihe dazu. Die alten Reihen werden dabei weiter abgefragt.
@@ -36,8 +42,8 @@ import random
 from dataclasses import dataclass
 from pathlib import Path
 
-from arigato.content import ContentError
-from arigato.eingabe import liste_passt, romaji_passt
+from arigato.content import ContentError, Word
+from arigato.eingabe import katakana_zu_hiragana, liste_passt, romaji_passt
 from arigato.flashcards import ANZAHL_FAECHER, START_FACH, next_card
 
 NEU_GLEICHZEITIG = 3  # so viele Zeichen werden höchstens gleichzeitig neu gelernt
@@ -59,10 +65,11 @@ ART_VORSTELLEN = "vorstellen"  # neues Zeichen kennenlernen
 ART_ANTWORT_WAHL = "antwort_wahl"  # Zeichen sehen -> Umschrift/Bedeutung auswählen
 ART_ZEICHEN_WAHL = "zeichen_wahl"  # Umschrift/Bedeutung sehen -> Zeichen auswählen
 ART_EINGABE = "eingabe"  # Zeichen sehen -> Umschrift/Bedeutung tippen
+ART_HOER_WAHL = "hoer_wahl"  # Zeichen HÖREN -> Zeichen auswählen (nur Kana)
 
 ARTEN_JE_FACH = {
-    1: (ART_ANTWORT_WAHL, ART_ZEICHEN_WAHL),
-    2: (ART_ANTWORT_WAHL, ART_ZEICHEN_WAHL, ART_EINGABE),
+    1: (ART_ANTWORT_WAHL, ART_ZEICHEN_WAHL, ART_HOER_WAHL),
+    2: (ART_ANTWORT_WAHL, ART_ZEICHEN_WAHL, ART_HOER_WAHL, ART_EINGABE),
     3: (ART_EINGABE, ART_ZEICHEN_WAHL),
 }
 
@@ -125,6 +132,9 @@ class ZeichenTask:
     art: str
     optionen: tuple[str, ...] = ()
     richtiger_index: int = -1
+    # True = die Aufgabe direkt nach der Vorstellung („Ausprobieren“).
+    # Sie verschiebt das Zeichen nicht in ein höheres Fach.
+    direkt: bool = False
 
     @property
     def ist_vorstellung(self) -> bool:
@@ -287,7 +297,9 @@ def _auswahl_aufgabe(z: Zeichen, art: str, alle: list[Zeichen], rng: random.Rand
     if art == ART_ANTWORT_WAHL:
         falsche = sorted({a.antwort for a in andere})
         richtige = z.antwort
-    else:  # ART_ZEICHEN_WAHL
+    else:  # ART_ZEICHEN_WAHL oder ART_HOER_WAHL: man wählt ein Zeichen
+        # Beim Hören ist die Bedingung „andere Antwort“ besonders wichtig:
+        # じ und ぢ klingen gleich – beide als Antwort wären unfair.
         falsche = sorted({a.zeichen for a in andere})
         richtige = z.zeichen
     gewaehlt = rng.sample(falsche, k=min(ANZAHL_OPTIONEN - 1, len(falsche)))
@@ -306,10 +318,75 @@ def make_zeichen_task(
     """
     if is_new(faecher, z.zeichen):
         return ZeichenTask(zeichen=z.zeichen, art=ART_VORSTELLEN)
-    art = rng.choice(ARTEN_JE_FACH[faecher[z.zeichen]])
+    arten = ARTEN_JE_FACH[faecher[z.zeichen]]
+    if z.ist_kanji:  # bei Kanji gibt es keine Höraufgabe
+        arten = tuple(a for a in arten if a != ART_HOER_WAHL)
+    art = rng.choice(arten)
     if art == ART_EINGABE:
         return ZeichenTask(zeichen=z.zeichen, art=art)
     return _auswahl_aufgabe(z, art, alle, rng)
+
+
+def make_erste_uebung(z: Zeichen, alle: list[Zeichen], rng: random.Random) -> ZeichenTask:
+    """Die Aufgabe DIREKT nach der Vorstellung eines neuen Zeichens („Ausprobieren“).
+
+    Kana:  Das Zeichen wird vorgelesen -> welches Zeichen war das? (Hören + Erkennen)
+    Kanji: Was bedeutet dieses Kanji? (Auswahl)
+
+    Die Aufgabe ist mit `direkt=True` markiert: Sie verschiebt das Zeichen nicht
+    in ein höheres Fach (siehe Lernregeln oben).
+    """
+    art = ART_ANTWORT_WAHL if z.ist_kanji else ART_HOER_WAHL
+    aufgabe = _auswahl_aufgabe(z, art, alle, rng)
+    return ZeichenTask(
+        aufgabe.zeichen, aufgabe.art, aufgabe.optionen, aufgabe.richtiger_index, direkt=True
+    )
+
+
+def beispielwort(z: Zeichen, woerter: list[Word]) -> Word | None:
+    """Sucht ein Beispielwort zu einem Kana-Zeichen (für die Aussprache).
+
+    Verglichen wird die LESUNG der Wörter (bei 大きい also おおきい). Katakana
+    und Hiragana klingen gleich – deshalb darf ein Katakana-Zeichen wie モ auch
+    ein Hiragana-Wort wie もう bekommen, wenn es kein Katakana-Wort damit gibt.
+
+    Reihenfolge der Auswahl:
+        1. Wörter in derselben Schrift (ア -> アイス…) vor Wörtern in der anderen
+        2. Wörter, deren Lesung mit dem Zeichen ANFÄNGT, vor Wörtern, die es nur enthalten
+        3. kürzere Wörter vor längeren (leichter zu hören)
+
+    Args:
+        woerter: alle Wörter der App
+
+    Returns:
+        Das Wort – oder None (bei Kanji oder wenn keines passt).
+    """
+    if z.ist_kanji:
+        return None
+    laut = katakana_zu_hiragana(z.zeichen)  # ア -> あ, あ bleibt あ
+    passend = [w for w in woerter if laut in katakana_zu_hiragana(w.lesung)]
+    if not passend:
+        return None
+
+    def rang(w: Word) -> tuple[int, int, int, str]:
+        gleiche_schrift = 0 if z.zeichen in w.lesung else 1
+        anfang = 0 if katakana_zu_hiragana(w.lesung).startswith(laut) else 1
+        return (gleiche_schrift, anfang, len(w.lesung), w.lesung)
+
+    return min(passend, key=rang)
+
+
+def aussprache_text(z: Zeichen, beispiel: Word | None = None) -> str:
+    """Was beim 🔊-Knopf eines Kana-Zeichens vorgelesen wird.
+
+    Ein einzelnes Zeichen allein klingt bei vielen Sprachausgaben abgehackt.
+    Deshalb: Zeichen – Beispielwort – Zeichen, mit kurzen Pausen („。“).
+    So sagt man es auch in Japan, wenn man ein Zeichen erklärt:
+    „あ。あさ の あ。“ = „a – a wie in asa (Morgen)“.
+    """
+    if beispiel is None:
+        return f"{z.zeichen}。{z.zeichen}。"  # zweimal, damit man es sicher hört
+    return f"{z.zeichen}。{beispiel.lesung} の {z.zeichen}。"
 
 
 def check_zeichen_answer(

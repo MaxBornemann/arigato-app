@@ -414,6 +414,20 @@ div[role="radiogroup"] label:hover { border-color: var(--gruen); }
   .faecher { flex-direction: column; }
   .dialog-blase { max-width: 100%; }
   .balken-name { width: 6.5rem; }
+  /* Memory: zwei kompakte Spalten statt aller Karten untereinander.
+     Jede Reihe hat 4 Spalten; durch „wrap“ und 50 % Breite werden daraus 2 × 2. */
+  [class*="st-key-memfeld_"] [data-testid="stHorizontalBlock"] {
+    flex-wrap: wrap !important; gap: .5rem !important;
+  }
+  [class*="st-key-memfeld_"] [data-testid="stColumn"] {
+    flex: 1 1 calc(50% - .5rem) !important;
+    width: calc(50% - .5rem) !important;
+    min-width: calc(50% - .5rem) !important;
+  }
+  [class*="st-key-memfeld_"] [data-testid="stVerticalBlock"] { gap: .5rem; }
+  [class*="st-key-mem_"] button { min-height: 3.4rem; padding: .2rem .4rem; }
+  [class*="st-key-mem_"] button p { font-size: 1.1rem; }
+  [class*="st-key-mem_"][class*="_zu"] button p { font-size: 1.6rem; }
 }
 
 /* Anmeldung */

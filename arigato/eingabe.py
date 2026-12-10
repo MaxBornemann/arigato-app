@@ -59,6 +59,11 @@ _SCHREIBWEISEN = (
     ("fu", "hu"),
 )
 
+# Japanische Schriftzeichen: Hiragana, Katakana (mit ー) und Kanji.
+# Damit erkennen wir, ob jemand auf Japanisch sucht. („kōhī“ ist KEIN Japanisch,
+# obwohl ō und ī keine normalen a–z-Buchstaben sind.)
+_JAPANISCHE_ZEICHEN = re.compile(r"[぀-ヿ一-鿿]")
+
 # Lange Vokale auf einen Buchstaben kürzen.
 _LANGE_VOKALE = (("ou", "o"), ("oo", "o"), ("uu", "u"), ("aa", "a"), ("ii", "i"), ("ee", "e"))
 
@@ -229,3 +234,41 @@ def pruefe_lesung(eingabe: str, word: Word) -> bool:
         return True
     # 2) Sonst als Romaji vergleichen.
     return romaji_passt(text, [word.romaji])
+
+
+# ---------------------------------------------------------------------------
+# Suche im Wortschatz
+# ---------------------------------------------------------------------------
+
+
+def passt_zur_suche(word: Word, suche: str) -> bool:
+    """Passt ein Wort zu einem Suchtext? (Deutsch, Japanisch oder Romaji)
+
+    Ein Wort passt, wenn der Suchtext in einer dieser Angaben VORKOMMT:
+        - im japanischen Wort oder seiner Lesung (Katakana = Hiragana: コーヒー = こーひー)
+        - in der deutschen Bedeutung („kaffee“ findet „Kaffee“)
+        - in der Umschrift („itadaki“ findet „itadakimasu“)
+
+    Wichtig: Jeder Vergleich zählt nur, wenn nach dem Vereinheitlichen noch etwas
+    übrig ist. Früher wurde aus „いただきます“ beim deutschen Vergleich ein leerer
+    Text – und ein leerer Text steckt in JEDEM Wort. Deshalb blieb die ganze Liste
+    stehen.
+    """
+    if not suche.strip():
+        return True  # keine Suche -> alles anzeigen
+
+    # 1) Japanisch: Katakana und Hiragana gleich behandeln.
+    japanisch = _japanisch_vereinheitlichen(suche)
+    if _JAPANISCHE_ZEICHEN.search(japanisch):
+        return japanisch in _japanisch_vereinheitlichen(
+            word.wort
+        ) or japanisch in _japanisch_vereinheitlichen(word.lesung)
+
+    # 2) Deutsch: Groß-/Kleinschreibung und Umlaute egal.
+    deutsch = normalisiere_deutsch(suche)
+    if deutsch and deutsch in normalisiere_deutsch(word.bedeutung):
+        return True
+
+    # 3) Romaji: verschiedene Schreibweisen gleich (shi = si, koohii = kohi).
+    romaji = normalisiere_romaji(suche)
+    return bool(romaji) and romaji in normalisiere_romaji(word.romaji)

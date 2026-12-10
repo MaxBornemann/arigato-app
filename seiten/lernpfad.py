@@ -5,7 +5,7 @@ from __future__ import annotations
 import streamlit as st
 
 from arigato.content import STATION_TEST, STATION_WOERTER, STATION_ZEICHEN
-from arigato.path import FREISCHALT_STUFE, current_station
+from arigato.path import FREISCHALT_STUFE, current_station, unlocked_word_ids
 from arigato.render import mascot_svg, path_node_html
 from seiten.gemeinsam import aligato_wachstum, daten, gehe_zu, html, save, sprich, statuses
 from seiten.lektion import start_lektion
@@ -196,14 +196,31 @@ def page_path() -> None:
                 station_zeile(status, nummer)
 
     st.write("")
+    # „Gemischt üben“ braucht freigeschaltete Wörter. Vorher ist der Knopf
+    # ausgegraut, und ein Satz darunter erklärt, warum.
+    hat_woerter = bool(unlocked_word_ids(alle))
     c1, c2, c3 = st.columns(3)
-    if c1.button("🔀 Gemischt üben", width="stretch", help="Alle freigeschalteten Wörter."):
-        start_lektion(None)
-        st.rerun()
+    if c1.button(
+        "🔀 Gemischt üben",
+        width="stretch",
+        disabled=not hat_woerter,
+        help="Alle freigeschalteten Wörter gemischt üben."
+        if hat_woerter
+        else "Wird frei, sobald die ersten Wörter im Lernpfad freigeschaltet sind.",
+    ):
+        if start_lektion(None):
+            st.rerun()
+        else:  # Sicherheitsnetz, falls der Knopf doch gedrückt werden konnte
+            st.info("Es sind noch keine Wörter freigeschaltet.")
     if c2.button("🃏 Karteikarten", width="stretch", key="zu_karten"):
         gehe_zu("karten")
     if c3.button("🧩 Memory", width="stretch", key="zu_memory"):
         gehe_zu("memory")
+    if not hat_woerter:
+        st.caption(
+            "🔀 „Gemischt üben“ wiederholt Wörter. Der Knopf wird frei, sobald im Lernpfad "
+            "die erste Wort-Station erreicht ist."
+        )
 
 
 def station_zeile(status, nummer: int) -> None:
