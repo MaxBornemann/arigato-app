@@ -519,14 +519,20 @@ def vokabel_tabelle_html(
     if not zeilen:
         return ""
     spalten = list(zeilen[0])
-    kopf = "<th></th>" + "".join(f"<th>{escape(str(s))}</th>" for s in spalten)
-    koerper = "".join(
-        f'<tr><td><button class="knopf klein" data-text="{escape(text)}" '
-        f'aria-label="{escape(text)} anhören">🔊</button></td>'
-        + "".join(f"<td>{escape(str(z.get(s, '')))}</td>" for s in spalten)
-        + "</tr>"
-        for z, text in zip(zeilen, vorlesen_texte, strict=True)
-    )
+    kopf = "".join(f"<th>{escape(str(s))}</th>" for s in spalten)
+
+    def zeile(z: dict[str, object], text: str) -> str:
+        # Der 🔊-Knopf steht direkt HINTER dem Wort in der ersten Spalte.
+        erste, *rest = spalten
+        knopf = (
+            f'<button class="knopf klein" data-text="{escape(text)}" '
+            f'aria-label="{escape(text)} anhören">🔊</button>'
+        )
+        zellen = f'<td><span class="wort">{escape(str(z.get(erste, "")))}</span> {knopf}</td>'
+        zellen += "".join(f"<td>{escape(str(z.get(s, '')))}</td>" for s in rest)
+        return f"<tr>{zellen}</tr>"
+
+    koerper = "".join(zeile(z, text) for z, text in zip(zeilen, vorlesen_texte, strict=True))
     return f"""<style>{_RAHMEN_CSS}
 .huelle {{ overflow-x: auto; }}
 table {{ width: 100%; border-collapse: separate; border-spacing: 0; background: var(--hinten);
@@ -535,8 +541,8 @@ th {{ background: var(--kopf); text-align: left; padding: .45rem .6rem; font-siz
 }}
 td {{ padding: .35rem .6rem; border-top: 1px solid var(--linie); font-size: .95rem;
   white-space: nowrap; }}
-td:nth-child(2) {{ font-family: 'Noto Sans JP', sans-serif; font-size: 1.1rem; }}
-.klein {{ padding: 2px 10px; font-size: 14px; }}
+.wort {{ font-family: 'Noto Sans JP', sans-serif; font-size: 1.1rem; }}
+.klein {{ padding: 1px 8px; font-size: 13px; margin-left: 4px; vertical-align: middle; }}
 .hinweis {{ display: block; min-height: 1em; margin: 0 0 4px; }}
 </style>
 <body class="{"dunkel" if dunkel else ""}">

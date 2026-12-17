@@ -31,7 +31,8 @@ def page_wortschatz() -> None:
         "hallo",
         "Wortschatz für deine Reise",
         f"Alle **{len(d.course.words)} Wörter** der App – sortiert nach Urlaubssituationen. "
-        "Mit 🔊 hörst du jedes Wort, unten gibt es Details und den Beispielsatz.",
+        "Mit 🔊 hinter jedem Wort hörst du die Aussprache, "
+        "unten gibt es Details und den Beispielsatz.",
     )
 
     themen = {t.id: f"{t.symbol} {t.titel}" for t in d.course.themen}
@@ -76,7 +77,7 @@ def page_wortschatz() -> None:
         st.info("Kein Wort gefunden. Versuch es auf Deutsch, in Romaji oder in Kana.")
         return
 
-    st.caption("🔊 Tippe auf den Lautsprecher, um ein Wort anzuhören.")
+    st.caption("🔊 Tippe auf den Lautsprecher hinter einem Wort, um es anzuhören.")
     vokabel_tabelle(
         [
             {
@@ -107,10 +108,7 @@ def page_wortschatz() -> None:
         f'<div style="margin-top:.6rem">{sentence_html(w, furigana=True, romaji=True)}</div>'
         f'<div class="deutsch">„{w.satz_deutsch}“</div></div>'
     )
-    a1, a2 = st.columns(2)
-    with a1:
-        audio(w.lesung, "Wort anhören")
-    with a2:
-        audio(w.satz_lesung, "Satz anhören")
+    # Das Wort selbst hört man über 🔊 in der Tabelle; hier nur den Beispielsatz.
+    audio(w.satz_lesung, "Beispielsatz anhören")
     if w.merkhilfe:
         st.caption(f"💡 {w.merkhilfe}")
