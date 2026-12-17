@@ -12,7 +12,7 @@ from __future__ import annotations
 import streamlit as st
 
 from arigato.flashcards import ANZAHL_FAECHER
-from arigato.path import reihen_bis
+from arigato.path import reihen_bis, zeichen_noetig
 from arigato.render import kana_card_html, kana_row_html
 from arigato.storage import log_attempt
 from arigato.zeichen import (
@@ -172,27 +172,6 @@ def lernschritte(aktiv: int) -> None:
     st.caption(" → ".join(teile))
 
 
-def stufen_erklaerung() -> None:
-    """Erklärt die Lernstände neu / im Lernen / gelernt / sicher (aufklappbar)."""
-    with st.expander("ℹ️ Was bedeuten „neu“, „im Lernen“, „gelernt“ und „sicher“?"):
-        st.markdown(
-            "Jedes Zeichen liegt in einem von drei **Fächern** – wie bei einer Lernkartei:\n\n"
-            "| Stand | Fach | Was heißt das? |\n"
-            "|---|---|---|\n"
-            "| **neu** | – | noch nicht vorgestellt |\n"
-            "| **im Lernen** | 1 | gerade kennengelernt oder zuletzt falsch beantwortet |\n"
-            "| **im Lernen**, aber schon **gelernt** | 2 | einmal ohne Hilfe richtig – "
-            "zählt für die Station |\n"
-            "| **sicher** | 3 | zweimal ohne Hilfe richtig, ohne Fehler dazwischen |\n\n"
-            "Richtig ohne Hilfe → ein Fach weiter. Falsch → zurück in Fach 1.\n\n"
-            "**Eine Station ist geschafft**, wenn alle ihre neuen Zeichen *gelernt* sind "
-            "(mindestens Fach 2). Sie müssen also noch nicht *sicher* sein – die Zeichen "
-            "kommen in den nächsten Stationen und Tests immer wieder dran.\n\n"
-            "**Was solltest du wiederholen?** Alles, was noch *im Lernen* ist. Die App "
-            "wählt diese Zeichen beim Üben automatisch häufiger aus."
-        )
-
-
 def zeichen_tabelle(satz_id: str) -> None:
     """Die ganze Zeichentabelle mit Farben für den Lernstand und den Merkhilfen."""
     d, faecher = daten(), st.session_state.saved.zeichen
@@ -203,7 +182,7 @@ def zeichen_tabelle(satz_id: str) -> None:
         f'<span class="kana-lernen"></span>im Lernen ({zaehler["lernen"]})'
         f'<span class="kana-sicher"></span>sicher ({zaehler["sicher"]})</div>'
     )
-    stufen_erklaerung()
+    st.caption("Was „neu“, „im Lernen“ und „sicher“ bedeuten, steht unter ❓ Fragen & Theorie.")
 
     def status(zeichen: str) -> str:
         if is_new(faecher, zeichen):
@@ -293,20 +272,25 @@ def page_zeichen() -> None:
 
     pool = satz.zeichen_der_reihen(reihen)
     faecher = s.saved.zeichen
-    zaehler = status_counts(pool, faecher)
-    st.progress(
-        zaehler["sicher"] / len(pool),
-        text=f"{zaehler['sicher']} von {len(pool)} Zeichen sicher · "
-        f"{zaehler['lernen']} im Lernen · {zaehler['neu']} neu",
-    )
     if station is not None:
-        # Für die Station zählt „gelernt“ (Fach 2), nicht „sicher“ (Fach 3).
+        # In einer Station zählen nur ihre NEUEN Zeichen: 80 % davon müssen sicher sein.
         status = next(x for x in statuses() if x.station.id == station.id)
-        st.caption(
-            f"Für diese Station: **{status.erledigt} von {status.gesamt}** neuen Zeichen "
-            "gelernt (mindestens Fach 2)."
+        noetig = zeichen_noetig(status.gesamt)
+        if status.abgeschlossen:
+            text = f"Station geschafft ✓ · {status.erledigt} von {status.gesamt} Zeichen sicher"
+        else:
+            text = (
+                f"{status.erledigt} von {status.gesamt} Zeichen sicher · "
+                f"{noetig} brauchst du für die nächste Station"
+            )
+        st.progress(min(1.0, status.erledigt / noetig), text=text)
+    else:
+        zaehler = status_counts(pool, faecher)
+        st.progress(
+            zaehler["sicher"] / len(pool),
+            text=f"{zaehler['sicher']} von {len(pool)} Zeichen sicher · "
+            f"{zaehler['lernen']} im Lernen · {zaehler['neu']} neu",
         )
-    stufen_erklaerung()
     zeichen_ueben(pool, satz.alle, station)
 
 
@@ -387,6 +371,10 @@ def zeichen_beantworten(richtig: bool | None, gewaehlt: str, weiss_nicht: bool, 
     }
     s.zeichen_hinweis = None
     if station is not None and not vorher and station_geschafft(station):
+        # Merken: Die Station bleibt geschafft, auch wenn später ein Zeichen
+        # wieder ins Fach 1 rutscht (siehe station_statuses in arigato/path.py).
+        s.saved.tests.add(station.id)
+        save()
         # Nach dem nächsten „Weiter“ fragen wir, wie es weitergehen soll.
         s.station_fertig = station.id
 
@@ -410,10 +398,10 @@ def zeichen_ueben(pool: list, alle: list, station) -> None:
 
         station_fertig_auswahl(
             f"Station „{station.titel}“ geschafft!",
-            "Alle neuen Zeichen dieser Station sind **gelernt** (jedes mindestens einmal "
-            "ohne Hilfe richtig erkannt). Die nächste Station ist jetzt frei. Zeichen, die "
-            "noch „im Lernen“ sind, kommen beim Weiterüben und in den nächsten Stationen "
-            "wieder dran, bis sie „sicher“ sind.",
+            "Mindestens 80 % der neuen Zeichen dieser Station sind jetzt **sicher** "
+            "(jedes zweimal ohne Hilfe richtig erkannt). Die nächste Station ist frei. "
+            "Zeichen, die noch „im Lernen“ sind, kommen beim Weiterüben und in den "
+            "nächsten Stationen wieder dran.",
             "🔁 Weiter üben",
             weiter_ueben,
         )

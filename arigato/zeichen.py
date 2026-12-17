@@ -223,6 +223,11 @@ def ist_gelernt(faecher: dict[str, int], zeichen: str) -> bool:
     return faecher.get(zeichen, 0) >= GELERNT_FACH
 
 
+def ist_sicher(faecher: dict[str, int], zeichen: str) -> bool:
+    """Sicher = im letzten Fach (3): zweimal ohne Hilfe richtig, ohne Fehler dazwischen."""
+    return faecher.get(zeichen, 0) >= ANZAHL_FAECHER
+
+
 def status_counts(zeichen: list[Zeichen], faecher: dict[str, int]) -> dict[str, int]:
     """Zählt, wie viele Zeichen neu, im Lernen (Fach 1–2) oder sicher (Fach 3) sind."""
     zaehler = {"neu": 0, "lernen": 0, "sicher": 0}

@@ -166,7 +166,8 @@ def page_path() -> None:
         st.markdown(
             "- Die Stationen werden **nacheinander** freigeschaltet.\n"
             "- **Zeichen-Stationen** (あ, カ, 漢): Du lernst neue Zeichen-Reihen. Die alten "
-            "Reihen werden dabei weiter abgefragt. Geschafft, wenn alle neuen Zeichen sitzen.\n"
+            "Reihen werden dabei weiter abgefragt. Geschafft, wenn mindestens 80 % der "
+            "neuen Zeichen sicher sind (z. B. 4 von 5).\n"
             "- **Tests** 📝: 10 Fragen über alle bisherigen Reihen – ab 8 richtigen bestanden.\n"
             "- **Wort-Lektionen**: Lesen, Hören, Zeichenblöcke und Memory wechseln sich ab, "
             "am Ende kommt ein Dialog. Geschafft, wenn alle Wörter mindestens "
@@ -236,7 +237,7 @@ def station_zeile(status, nummer: int) -> None:
     if station.typ == STATION_WOERTER:
         fortschritt = f"{status.erledigt}/{status.gesamt} Wörter sicher"
     elif station.typ == STATION_ZEICHEN:
-        fortschritt = f"{status.erledigt}/{status.gesamt} Zeichen gelernt"
+        fortschritt = f"{status.erledigt}/{status.gesamt} Zeichen sicher"
     else:
         fortschritt = "bestanden ✓" if status.abgeschlossen else "noch nicht bestanden"
 

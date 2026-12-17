@@ -228,14 +228,22 @@ div[role="radiogroup"] label:hover { border-color: var(--gruen); }
 .fach-3 .fach-balken div { background: var(--gruen); }
 
 /* Lernpfad */
+/* Die Knoten sind nur ANZEIGE (kein Knopf): flach, ohne 3D-Kante und Schatten,
+   damit niemand versucht, darauf zu klicken. Klicken kann man nur den Knopf rechts. */
 .pfad-knoten {
-  width: 72px; height: 72px; border-radius: 50%; display: flex; align-items: center;
-  justify-content: center; font-size: 2rem; margin: 0 auto;
-  border-bottom: 6px solid rgba(0,0,0,.15);
+  width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center;
+  justify-content: center; font-size: 1.7rem; margin: 0 auto; cursor: default;
+  user-select: none; border: 2px dashed transparent;
 }
-.pfad-aktiv { background: var(--rot); color: #fff; box-shadow: 0 0 0 6px var(--markierung); }
-.pfad-fertig { background: var(--gruen); color: #fff; font-weight: 800; }
-.pfad-gesperrt { background: var(--gesperrt); color: var(--gesperrt-text); font-size: 1.5rem; }
+.pfad-aktiv { background: var(--rot-hell); color: var(--rot); border-color: var(--rot); }
+.pfad-fertig {
+  background: transparent; color: var(--gruen); font-weight: 800; border-color: var(--gruen-rand);
+  border-style: solid;
+}
+.pfad-gesperrt {
+  background: transparent; color: var(--gesperrt-text); font-size: 1.3rem;
+  border-color: var(--gesperrt); border-style: solid;
+}
 .pfad-nummer { text-align: center; font-size: .75rem; color: var(--grau); margin-top: .3rem; }
 .pfad-titel { font-weight: 800; font-size: 1.15rem; margin-top: .6rem; color: var(--tinte); }
 .pfad-neu { color: var(--gold); font-weight: 800; font-size: .85rem; }
@@ -339,6 +347,14 @@ div[role="radiogroup"] label:hover { border-color: var(--gruen); }
   border-color: var(--gruen-rand); background: var(--gruen-hell); box-shadow: none; opacity: .85;
 }
 [class*="st-key-mem_"][class*="_seitejp"] button p { font-family: 'Noto Sans JP', sans-serif; }
+/* Streamlit kürzt Knopftexte sonst mit „…“ ab (eine Zeile, overflow hidden).
+   Im Memory muss das ganze Wort lesbar sein -> umbrechen statt abschneiden. */
+[class*="st-key-mem_"] button div, [class*="st-key-mem_"] button p {
+  white-space: normal !important; overflow: visible !important; text-overflow: clip !important;
+}
+[class*="st-key-mem_"] button p { overflow-wrap: anywhere; line-height: 1.25; }
+[class*="st-key-mem_"][class*="_lang"] button p { font-size: 1.05rem; }
+[class*="st-key-mem_"][class*="_sehrlang"] button p { font-size: .9rem; }
 
 /* Zeichenblöcke: die Knöpfe heißen "blk_…" */
 .bloecke-anzeige {
@@ -428,6 +444,8 @@ div[role="radiogroup"] label:hover { border-color: var(--gruen); }
   [class*="st-key-mem_"] button { min-height: 3.4rem; padding: .2rem .4rem; }
   [class*="st-key-mem_"] button p { font-size: 1.1rem; }
   [class*="st-key-mem_"][class*="_zu"] button p { font-size: 1.6rem; }
+  [class*="st-key-mem_"][class*="_lang"] button p { font-size: .9rem; }
+  [class*="st-key-mem_"][class*="_sehrlang"] button p { font-size: .8rem; }
 }
 
 /* Anmeldung */

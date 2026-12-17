@@ -16,6 +16,7 @@ from arigato.path import (
     stationen_bis_wachstum,
     unlocked_word_ids,
     wachstum,
+    zeichen_noetig,
 )
 from arigato.zeichen import load_alle_zeichensaetze
 
@@ -36,8 +37,8 @@ def zustand(course, saetze, fortschritt=None, zeichen=None, tests=None):
     return station_statuses(course, saetze, fortschritt or {}, zeichen or {}, tests or set())
 
 
-def alle_zeichen_gelernt(saetze, satz_id, reihen):
-    return {z.zeichen: 2 for z in saetze[satz_id].zeichen_der_reihen(reihen)}
+def alle_zeichen_sicher(saetze, satz_id, reihen):
+    return {z.zeichen: 3 for z in saetze[satz_id].zeichen_der_reihen(reihen)}
 
 
 # --- Lernpfad ------------------------------------------------------------------------
@@ -49,22 +50,53 @@ def test_am_anfang_ist_nur_die_erste_station_frei(course, saetze):
     assert current_station(status).station.id == "h-z1"
 
 
-def test_zeichen_station_geschafft_wenn_alle_zeichen_gelernt(course, saetze):
-    zeichen = alle_zeichen_gelernt(saetze, "hiragana", ["a"])
+def test_zeichen_station_geschafft_wenn_alle_zeichen_sicher(course, saetze):
+    zeichen = alle_zeichen_sicher(saetze, "hiragana", ["a"])
     status = zustand(course, saetze, zeichen=zeichen)
     assert status[0].abgeschlossen and status[1].freigeschaltet
     assert not status[2].freigeschaltet
 
 
-def test_ein_zeichen_in_fach_1_blockiert(course, saetze):
-    zeichen = alle_zeichen_gelernt(saetze, "hiragana", ["a"])
+def test_zeichen_station_achtzig_prozent_reichen(course, saetze):
+    # 5 Vokale: 4 sicher (80 %) reichen, ein Zeichen darf noch im Lernen sein.
+    zeichen = alle_zeichen_sicher(saetze, "hiragana", ["a"])
     zeichen["あ"] = 1
     status = zustand(course, saetze, zeichen=zeichen)
+    assert status[0].abgeschlossen and status[1].freigeschaltet
+
+
+def test_zeichen_station_braucht_achtzig_prozent_sicher(course, saetze):
+    # 3 von 5 sicher (60 %) reichen nicht – „gelernt“ (Fach 2) zählt nicht.
+    zeichen = alle_zeichen_sicher(saetze, "hiragana", ["a"])
+    zeichen["あ"] = 1
+    zeichen["い"] = 2
+    status = zustand(course, saetze, zeichen=zeichen)
     assert not status[0].abgeschlossen and not status[1].freigeschaltet
+    assert status[0].erledigt == 3
+
+
+def test_geschaffte_zeichen_station_bleibt_geschafft(course, saetze):
+    # Einmal geschafft (ID gespeichert) -> bleibt frei, auch wenn Zeichen zurückfallen.
+    zeichen = {z.zeichen: 1 for z in saetze["hiragana"].zeichen_der_reihen(["a"])}
+    status = zustand(course, saetze, zeichen=zeichen, tests={"h-z1"})
+    assert status[0].abgeschlossen and status[1].freigeschaltet
+
+
+def test_bestandener_test_zaehlt_fuer_die_stationen_davor(course, saetze):
+    # Altes Konto: Zeichen nur in Fach 2, aber Test 1 bestanden -> Stationen 1–3 geschafft.
+    zeichen = {z.zeichen: 2 for z in saetze["hiragana"].zeichen_der_reihen(["a", "ka", "sa"])}
+    status = {s.station.id: s for s in zustand(course, saetze, zeichen=zeichen, tests={"h-t1"})}
+    assert status["h-z1"].abgeschlossen and status["h-z3"].abgeschlossen
+    assert status["h-z4"].freigeschaltet
+
+
+@pytest.mark.parametrize(("gesamt", "noetig"), [(5, 4), (10, 8), (11, 9), (12, 10), (1, 1)])
+def test_zeichen_noetig_rundet_auf(gesamt, noetig):
+    assert zeichen_noetig(gesamt) == noetig
 
 
 def test_test_station_wird_durch_bestehen_geschafft(course, saetze):
-    zeichen = alle_zeichen_gelernt(saetze, "hiragana", ["a", "ka", "sa", "ta", "na"])
+    zeichen = alle_zeichen_sicher(saetze, "hiragana", ["a", "ka", "sa", "ta", "na"])
     ohne = zustand(course, saetze, zeichen=zeichen)
     mit = zustand(course, saetze, zeichen=zeichen, tests={"h-t1"})
     index = next(i for i, s in enumerate(ohne) if s.station.id == "h-t1")
@@ -109,7 +141,7 @@ def test_aligato_ist_am_anfang_ein_ei(course, saetze):
 
 
 def test_aligato_waechst_mit_dem_fortschritt(course, saetze):
-    status = zustand(course, saetze, zeichen=alle_zeichen_gelernt(saetze, "hiragana", ["a"]))
+    status = zustand(course, saetze, zeichen=alle_zeichen_sicher(saetze, "hiragana", ["a"]))
     assert wachstum(status) == 1  # eine Station geschafft -> Baby
 
 

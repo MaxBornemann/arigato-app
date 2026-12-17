@@ -93,7 +93,14 @@ def formular_registrieren() -> None:
         name = st.text_input(
             "Benutzername",
             help="3–20 Zeichen: Buchstaben, Ziffern, „-“ und „_“.",
+            placeholder="z. B. anna_23",
             autocomplete="username",
+        )
+        # Sichtbarer Hinweis (nicht nur im ?-Symbol): Viele versuchen sonst
+        # „Anna Müller“ oder eine E-Mail-Adresse und bekommen eine Fehlermeldung.
+        st.caption(
+            "⚠️ Keine Leerzeichen und keine Sonderzeichen (wie . @ ! ?). "
+            "Erlaubt: Buchstaben, Ziffern, „-“ und „_“, 3–20 Zeichen."
         )
         passwort = st.text_input(
             "Passwort", type="password", help="Mindestens 6 Zeichen.", autocomplete="new-password"

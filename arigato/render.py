@@ -381,6 +381,102 @@ def dialog_audio_text(dialog: Dialog, words_by_id: dict[str, Word]) -> str:
 # ---------------------------------------------------------------------------
 
 
+# Gemeinsames JavaScript für alle 🔊-Knöpfe (einzelner Knopf und Vokabeltabelle).
+#
+# Warum so viel Aufwand? Die Sprachausgabe kommt vom Browser bzw. Gerät, und die
+# verhalten sich unterschiedlich:
+#   - Firefox (und manche Handys) laden ihre Stimmen erst NACH dem Seitenaufbau.
+#     Wer sofort klickt, bekäme sonst die Standardstimme (z. B. Deutsch).
+#   - iPhone/iPad sprechen nur, wenn speak() DIREKT im Klick aufgerufen wird.
+#     Deshalb warten wir nur dann kurz, wenn gerade noch etwas vorgelesen wird.
+#   - Chrome schneidet nach cancel() den Anfang des nächsten Textes ab -> 150 ms Pause.
+#   - Firefox nutzt nur die Stimmen des Betriebssystems. Ist dort keine japanische
+#     Stimme installiert, bleibt es stumm -> wir zeigen dann einen Hinweis.
+_KEINE_STIMME = (
+    "Keine japanische Stimme auf diesem Gerät. Tipp: Chrome oder Edge benutzen "
+    "oder eine japanische Stimme installieren (❓ Fragen & Theorie → „Audio“)."
+)
+_VORLESEN_JS = """
+const sprache = window.speechSynthesis;
+let stimmen = [];
+function stimmenLaden() { if (sprache) { stimmen = sprache.getVoices() || []; } }
+if (sprache) {
+  stimmenLaden();
+  if (sprache.addEventListener) { sprache.addEventListener("voiceschanged", stimmenLaden); }
+}
+function japanischeStimme() {
+  const ja = stimmen.filter(v => (v.lang || "").toLowerCase().replace("_", "-").startsWith("ja"));
+  return ja.find(v => v.localService) || ja[0];  // lokale Stimme klappt auch offline
+}
+function sprechen(text, tempo, hinweis) {
+  const satz = new SpeechSynthesisUtterance(text);
+  satz.lang = "ja-JP";
+  satz.rate = tempo;
+  const stimme = japanischeStimme();
+  if (stimme) { satz.voice = stimme; hinweis.textContent = ""; }
+  else if (stimmen.length > 0) { hinweis.textContent = KEINE_STIMME; }
+  satz.onerror = (e) => {
+    if (e.error !== "interrupted" && e.error !== "canceled") {
+      hinweis.textContent = "Vorlesen hat nicht geklappt (" + e.error + "). Bitte nochmal tippen.";
+    }
+  };
+  if (sprache.paused) { sprache.resume(); }
+  sprache.speak(satz);
+}
+function vorlesen(text, tempo, hinweis) {
+  if (!sprache || typeof SpeechSynthesisUtterance === "undefined") {
+    hinweis.textContent = "Dein Browser kann nicht vorlesen.";
+    return;
+  }
+  if (stimmen.length === 0) { stimmenLaden(); }
+  if (sprache.speaking || sprache.pending) {
+    sprache.cancel();
+    setTimeout(() => sprechen(text, tempo, hinweis), 150);
+  } else if (stimmen.length === 0) {
+    // Stimmen noch nicht geladen (v. a. Firefox): kurz darauf warten.
+    let fertig = false;
+    const los = () => {
+      if (fertig) { return; }
+      fertig = true;
+      stimmenLaden();
+      sprechen(text, tempo, hinweis);
+    };
+    if (sprache.addEventListener) {
+      sprache.addEventListener("voiceschanged", los, { once: true });
+    }
+    setTimeout(los, 700);
+  } else {
+    sprechen(text, tempo, hinweis);  // direkt im Klick – wichtig für iPhone/iPad
+  }
+}
+"""
+
+# Farben für die Bausteine im eigenen Rahmen (iframe): Dort wirkt das CSS der
+# App nicht, deshalb übernehmen wir das Farbschema per JavaScript (THEMA_JS).
+_THEMA_SYNC_JS = """
+function farbenAnpassen() {
+  let thema = null;
+  try { thema = window.parent.document.documentElement.getAttribute("data-arigato-theme"); }
+  catch (e) { return; }
+  if (thema) { document.body.classList.toggle("dunkel", thema === "dark"); }
+}
+farbenAnpassen();
+setInterval(farbenAnpassen, 400);
+"""
+
+_RAHMEN_CSS = """
+body { margin: 0; font-family: 'M PLUS Rounded 1c', 'Noto Sans JP', sans-serif;
+  --rand: #E8DCCB; --hinten: #FFFFFF; --schrift: #2B2B2B; --grau: #8A8378;
+  --linie: #F1E8DA; --kopf: #F3EBDD; color: var(--schrift); background: transparent; }
+body.dunkel { --rand: #4A453C; --hinten: #26241F; --schrift: #EDE7DC; --grau: #A79F92;
+  --linie: #3A362F; --kopf: #322F29; }
+.knopf { border: 2px solid var(--rand); background: var(--hinten); color: var(--schrift);
+  border-radius: 999px; padding: 6px 16px; font-weight: 700; font-size: 15px; cursor: pointer;
+  font-family: inherit; }
+.hinweis { font-size: 12px; color: var(--grau); }
+"""
+
+
 def audio_html(
     text: str, beschriftung: str = "Anhören", dunkel: bool = False, tempo: float = 0.85
 ) -> str:
@@ -394,64 +490,66 @@ def audio_html(
         tempo: Sprechgeschwindigkeit (1.0 = normal). Einzelne Zeichen lesen wir
                langsamer vor (0.7), damit sie nicht abgehackt klingen.
     """
-    text_js = json.dumps(text)  # sicher in JavaScript einbetten (Anführungszeichen usw.)
-    tempo_js = json.dumps(float(tempo))
-    # Farben passend zum Farbschema (der Knopf liegt in einem eigenen Rahmen,
-    # deshalb wirkt das CSS der App hier nicht).
-    rand, hinten, schrift, grau = (
-        ("#4A453C", "#26241F", "#EDE7DC", "#A79F92")
-        if dunkel
-        else ("#E8DCCB", "#FFFFFF", "#2B2B2B", "#8A8378")
-    )
-    return f"""<div style="font-family:'M PLUS Rounded 1c',sans-serif;display:flex;
-align-items:center;gap:8px">
-<button id="knopf" style="border:2px solid {rand};background:{hinten};color:{schrift};
-border-radius:999px;padding:6px 16px;font-weight:700;font-size:15px;cursor:pointer">
-🔊 {escape(beschriftung)}</button>
-<span id="hinweis" style="font-size:12px;color:{grau}"></span></div>
+    return f"""<style>{_RAHMEN_CSS}</style>
+<body class="{"dunkel" if dunkel else ""}">
+<div style="display:flex;align-items:center;gap:8px">
+<button id="knopf" class="knopf">🔊 {escape(beschriftung)}</button>
+<span id="hinweis" class="hinweis"></span></div>
 <script>
-const text = {text_js};
-// Farben sofort anpassen, wenn das Farbschema der App wechselt (siehe styles.THEMA_JS).
-function farbenAnpassen() {{
-  let thema = null;
-  try {{ thema = window.parent.document.documentElement.getAttribute("data-arigato-theme"); }}
-  catch (e) {{ return; }}
-  if (!thema) return;
-  const dunkel = thema === "dark";
-  const knopf = document.getElementById("knopf");
-  knopf.style.background = dunkel ? "#26241F" : "#FFFFFF";
-  knopf.style.color = dunkel ? "#EDE7DC" : "#2B2B2B";
-  knopf.style.borderColor = dunkel ? "#4A453C" : "#E8DCCB";
+const KEINE_STIMME = {json.dumps(_KEINE_STIMME)};
+{_VORLESEN_JS}
+{_THEMA_SYNC_JS}
+document.getElementById("knopf").onclick = () =>
+  vorlesen({json.dumps(text)}, {json.dumps(float(tempo))}, document.getElementById("hinweis"));
+</script></body>"""
+
+
+def vokabel_tabelle_html(
+    zeilen: list[dict[str, object]], vorlesen_texte: list[str], dunkel: bool = False
+) -> str:
+    """Eine Tabelle mit einem 🔊-Knopf in jeder Zeile (für die Wortschatzliste).
+
+    Alles steckt in EINEM Rahmen (iframe) – 250 einzelne Audio-Knöpfe wären
+    250 Rahmen und würden die Seite sehr langsam machen.
+
+    Args:
+        zeilen: wie bei table_html; die Schlüssel der ersten Zeile sind die Spaltenköpfe
+        vorlesen_texte: je Zeile der Text, der vorgelesen wird (gleiche Reihenfolge)
+    """
+    if not zeilen:
+        return ""
+    spalten = list(zeilen[0])
+    kopf = "<th></th>" + "".join(f"<th>{escape(str(s))}</th>" for s in spalten)
+    koerper = "".join(
+        f'<tr><td><button class="knopf klein" data-text="{escape(text)}" '
+        f'aria-label="{escape(text)} anhören">🔊</button></td>'
+        + "".join(f"<td>{escape(str(z.get(s, '')))}</td>" for s in spalten)
+        + "</tr>"
+        for z, text in zip(zeilen, vorlesen_texte, strict=True)
+    )
+    return f"""<style>{_RAHMEN_CSS}
+.huelle {{ overflow-x: auto; }}
+table {{ width: 100%; border-collapse: separate; border-spacing: 0; background: var(--hinten);
+  border: 2px solid var(--linie); border-radius: 16px; overflow: hidden; }}
+th {{ background: var(--kopf); text-align: left; padding: .45rem .6rem; font-size: .85rem;
 }}
-farbenAnpassen();
-setInterval(farbenAnpassen, 400);
-// Manche Browser laden ihre Stimmen erst nach einer kurzen Zeit -> schon jetzt anfragen.
-if ("speechSynthesis" in window) {{ speechSynthesis.getVoices(); }}
-function japanischeStimme() {{
-  return speechSynthesis.getVoices().find(v => (v.lang || "").toLowerCase().startsWith("ja"));
-}}
-document.getElementById("knopf").onclick = () => {{
-  const hinweis = document.getElementById("hinweis");
-  if (!("speechSynthesis" in window)) {{
-    hinweis.textContent = "Dein Browser kann nicht vorlesen.";
-    return;
-  }}
-  const satz = new SpeechSynthesisUtterance(text);
-  satz.lang = "ja-JP";
-  satz.rate = {tempo_js};
-  const stimme = japanischeStimme();
-  if (stimme) {{ satz.voice = stimme; }}
-  else if (speechSynthesis.getVoices().length > 0) {{
-    // Stimmen sind geladen, aber keine japanische dabei -> Hinweis anzeigen.
-    hinweis.textContent = "Keine japanische Stimme gefunden – siehe Lexikon „Audio“.";
-  }}
-  // Eine eventuell noch laufende Ausgabe beenden. Danach kurz warten: Manche
-  // Browser (z. B. Chrome) schneiden sonst den ANFANG des neuen Textes ab –
-  // bei einem einzelnen Zeichen bliebe dann fast nichts übrig.
-  speechSynthesis.cancel();
-  setTimeout(() => speechSynthesis.speak(satz), 150);
-}};
-</script>"""
+td {{ padding: .35rem .6rem; border-top: 1px solid var(--linie); font-size: .95rem;
+  white-space: nowrap; }}
+td:nth-child(2) {{ font-family: 'Noto Sans JP', sans-serif; font-size: 1.1rem; }}
+.klein {{ padding: 2px 10px; font-size: 14px; }}
+.hinweis {{ display: block; min-height: 1em; margin: 0 0 4px; }}
+</style>
+<body class="{"dunkel" if dunkel else ""}">
+<span id="hinweis" class="hinweis"></span>
+<div class="huelle"><table><thead><tr>{kopf}</tr></thead><tbody>{koerper}</tbody></table></div>
+<script>
+const KEINE_STIMME = {json.dumps(_KEINE_STIMME)};
+{_VORLESEN_JS}
+{_THEMA_SYNC_JS}
+document.querySelectorAll("button[data-text]").forEach(knopf => {{
+  knopf.onclick = () => vorlesen(knopf.dataset.text, 0.85, document.getElementById("hinweis"));
+}});
+</script></body>"""
 
 
 # ---------------------------------------------------------------------------

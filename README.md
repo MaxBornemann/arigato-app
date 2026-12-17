@@ -37,7 +37,7 @@ dabei die Warnung „missing ScriptRunContext“.)
 Tests und Codeprüfung (CQ-01, CQ-02):
 
 ```bash
-pytest            # 98 Tests: Lernregeln, Inhalte, Pfad, Zeichen, Blöcke, Dialoge, Lexikon, Konten, Speicherung
+pytest            # 120 Tests: Lernregeln, Inhalte, Pfad, Zeichen, Blöcke, Dialoge, Lexikon, Konten, Speicherung
 ruff format .     # Code einheitlich formatieren
 ruff check .      # Stil- und Fehlerprüfung
 ```
@@ -90,7 +90,9 @@ Jeder Worteintrag hat: japanische Schreibweise, Lesung, Romaji, deutsche Überse
 Alternativen), Beispielsatz mit Übersetzung, Schwierigkeit 1–3 und Themen. Die **Schrift**
 (Hiragana, Katakana, Kanji oder Kombination) erkennt die App selbst, die **Zeichen-Zerlegung**
 erzeugt sie aus den Zeichentabellen, und das **Audio** liest die Lesung über die Sprachausgabe
-des Browsers vor (keine Audiodateien nötig).
+des Browsers vor (keine Audiodateien nötig). Dafür braucht das Gerät eine **japanische
+Stimme**: Chrome und Edge bringen eine mit, Firefox und manche Handys nutzen nur die Stimmen
+des Betriebssystems – fehlt dort Japanisch, zeigt die App einen Hinweis.
 
 **Kurzschreibweise für Sätze:** `<…>` markiert das Zielwort, `{漢字|よみ}` die Furigana,
 `[[wort-id]]` (nur in Dialogen) eine Lücke. Beispiel: `<{水|みず}>をください。`
@@ -101,8 +103,9 @@ Merkhilfen und Dialoge.
 
 ## Lernregeln (für den Bericht)
 
-**Lernpfad:** Stationen werden nacheinander freigeschaltet. Zeichen-Station geschafft = alle
-neuen Zeichen mindestens Fach 2; Test geschafft = 8 von 10 richtig; Wort-Lektion geschafft =
+**Lernpfad:** Stationen werden nacheinander freigeschaltet. Zeichen-Station geschafft =
+mindestens 80 % der neuen Zeichen „sicher“ (Fach 3, z. B. 4 von 5) – danach bleibt sie
+geschafft, auch wenn ein Zeichen später zurückfällt; Test geschafft = 8 von 10 richtig; Wort-Lektion geschafft =
 alle Wörter mindestens Hilfestufe 2.
 
 **Hilfestufen je Wort**

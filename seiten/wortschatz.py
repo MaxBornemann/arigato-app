@@ -11,8 +11,16 @@ import streamlit as st
 from arigato.content import SCHRIFT_REIHENFOLGE
 from arigato.eingabe import passt_zur_suche
 from arigato.learning import WordProgress
-from arigato.render import characters_html, sentence_html, table_html, word_html
-from seiten.gemeinsam import audio, daten, html, sprich, stufen_punkte, zerlegung_von
+from arigato.render import characters_html, sentence_html, word_html
+from seiten.gemeinsam import (
+    audio,
+    daten,
+    html,
+    sprich,
+    stufen_punkte,
+    vokabel_tabelle,
+    zerlegung_von,
+)
 
 SCHWIERIGKEIT = {1: "★ leicht", 2: "★★ mittel", 3: "★★★ schwer"}
 
@@ -23,7 +31,7 @@ def page_wortschatz() -> None:
         "hallo",
         "Wortschatz für deine Reise",
         f"Alle **{len(d.course.words)} Wörter** der App – sortiert nach Urlaubssituationen. "
-        "Wähle unten ein Wort, um es anzuhören.",
+        "Mit 🔊 hörst du jedes Wort, unten gibt es Details und den Beispielsatz.",
     )
 
     themen = {t.id: f"{t.symbol} {t.titel}" for t in d.course.themen}
@@ -68,21 +76,21 @@ def page_wortschatz() -> None:
         st.info("Kein Wort gefunden. Versuch es auf Deutsch, in Romaji oder in Kana.")
         return
 
-    html(
-        table_html(
-            [
-                {
-                    "Japanisch": w.wort,
-                    "Lesung": w.lesung,
-                    "Romaji": w.romaji,
-                    "Deutsch": w.bedeutung,
-                    "Schrift": w.schrift,
-                    "Stufe": SCHWIERIGKEIT[w.schwierigkeit].split()[0],
-                    "Dein Stand": stufen_punkte(saved.fortschritt.get(w.id, WordProgress()).stufe),
-                }
-                for w in treffer
-            ]
-        )
+    st.caption("🔊 Tippe auf den Lautsprecher, um ein Wort anzuhören.")
+    vokabel_tabelle(
+        [
+            {
+                "Japanisch": w.wort,
+                "Lesung": w.lesung,
+                "Romaji": w.romaji,
+                "Deutsch": w.bedeutung,
+                "Schrift": w.schrift,
+                "Stufe": SCHWIERIGKEIT[w.schwierigkeit].split()[0],
+                "Dein Stand": stufen_punkte(saved.fortschritt.get(w.id, WordProgress()).stufe),
+            }
+            for w in treffer
+        ],
+        [w.lesung for w in treffer],
     )
 
     st.markdown("#### Wort im Detail")

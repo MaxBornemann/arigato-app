@@ -22,7 +22,7 @@ from arigato.learning import MAX_STUFE
 from arigato.lexikon import LexikonEintrag, load_lexikon
 from arigato.memory import MemoryGame, flip
 from arigato.path import StationStatus, station_statuses, wachstum
-from arigato.render import audio_html, blocks_display_html, speech_html
+from arigato.render import audio_html, blocks_display_html, speech_html, vokabel_tabelle_html
 from arigato.speicherort import SpeicherError, waehle_speicher
 from arigato.statistik import aktueller_streak, notiere_lerntag
 from arigato.storage import daten_zu_dict
@@ -186,6 +186,14 @@ def audio(text: str, beschriftung: str = "Anhören", tempo: float = 0.85) -> Non
     components.html(audio_html(text, beschriftung, ist_dunkel(), tempo), height=46)
 
 
+def vokabel_tabelle(zeilen: list[dict[str, object]], vorlesen_texte: list[str]) -> None:
+    """Tabelle mit einem 🔊-Knopf je Zeile (Wortschatz). Scrollt bei vielen Wörtern."""
+    hoehe = min(620, 64 + 41 * len(zeilen))
+    components.html(
+        vokabel_tabelle_html(zeilen, vorlesen_texte, ist_dunkel()), height=hoehe, scrolling=True
+    )
+
+
 def html(inhalt: str) -> None:
     """Zeigt selbst gebautes HTML an (Abkürzung)."""
     st.markdown(inhalt, unsafe_allow_html=True)
@@ -277,9 +285,17 @@ def memory_spielfeld(game: MemoryGame, schluessel: str) -> str | None:
             sichtbar = zustand != "zu"
             # Der key bestimmt die CSS-Klasse (siehe styles.py) und damit die Farbe.
             seite = "_seitejp" if sichtbar and karte.seite == "a" else ""
+            # Lange Texte bekommen eine kleinere Schrift (japanische Zeichen sind breiter).
+            grenze = 5 if karte.seite == "a" else 11
+            laengstes_wort = max((len(w) for w in karte.text.split()), default=0)
+            lang = ""
+            if sichtbar and laengstes_wort > 12:
+                lang = "_sehrlang"  # z. B. „Entschuldigung“: noch kleiner, sonst bricht es
+            elif sichtbar and len(karte.text) > grenze:
+                lang = "_lang"
             if spalte.button(
                 karte.text if sichtbar else "🐊",
-                key=f"mem_{schluessel}_{i}_{zustand}{seite}",
+                key=f"mem_{schluessel}_{i}_{zustand}{seite}{lang}",
                 width="stretch",
                 disabled=zustand == "gefunden",
             ):

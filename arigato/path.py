@@ -30,9 +30,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from arigato.content import STATION_WOERTER, STATION_ZEICHEN, Course, Station
+from arigato.content import STATION_TEST, STATION_WOERTER, STATION_ZEICHEN, Course, Station
 from arigato.learning import WordProgress
-from arigato.zeichen import ZeichenSatz, ist_gelernt
+from arigato.zeichen import ZeichenSatz, ist_sicher
 
 FREISCHALT_STUFE = 2
 
@@ -48,7 +48,7 @@ class StationStatus:
     station: Station
     freigeschaltet: bool
     abgeschlossen: bool
-    erledigt: int  # z. B. gelernte Zeichen oder sichere Wörter
+    erledigt: int  # z. B. sichere Zeichen oder Wörter ab Hilfestufe 2
     gesamt: int
     neu: int = 0  # noch nie geübte Wörter/Zeichen
 
@@ -73,6 +73,19 @@ def reihen_bis(stationen: list[Station], station: Station) -> list[str]:
     return reihen
 
 
+# Eine Zeichen-Station ist geschafft, wenn mindestens 80 % ihrer neuen Zeichen
+# „sicher“ sind (Fach 3). Wie beim Test: 80 % reichen, ein Ausrutscher ist erlaubt.
+STATION_BESTEHEN_PROZENT = 80
+
+
+def zeichen_noetig(gesamt: int) -> int:
+    """Wie viele Zeichen einer Station sicher sein müssen (80 %, aufgerundet).
+
+    Beispiel: 5 Zeichen -> 4, 10 Zeichen -> 8, 12 Zeichen -> 10.
+    """
+    return -(-gesamt * STATION_BESTEHEN_PROZENT // 100)  # ganzzahlig aufrunden
+
+
 def station_statuses(
     course: Course,
     saetze: dict[str, ZeichenSatz],
@@ -80,8 +93,24 @@ def station_statuses(
     zeichen_faecher: dict[str, int],
     bestandene_tests: set[str],
 ) -> list[StationStatus]:
-    """Berechnet den Zustand aller Stationen in Pfad-Reihenfolge."""
+    """Berechnet den Zustand aller Stationen in Pfad-Reihenfolge.
+
+    Args:
+        bestandene_tests: IDs der bestandenen Tests UND der schon einmal
+            geschafften Zeichen-Stationen. Eine geschaffte Zeichen-Station bleibt
+            so geschafft, auch wenn ein Zeichen später wieder ins Fach 1 rutscht –
+            sonst wären plötzlich alle Stationen danach wieder gesperrt.
+    """
     stationen = course.stationen
+    # Ein bestandener Test prüft alle Zeichen davor. Die Zeichen-Stationen vor einem
+    # bestandenen Test zählen deshalb als geschafft (wichtig für Konten von vor der
+    # 80-%-Regel: Dort reichte noch Fach 2).
+    durch_test_geschafft: set[str] = set()
+    for i, s in enumerate(stationen):
+        if s.typ == STATION_TEST and s.id in bestandene_tests:
+            durch_test_geschafft.update(
+                v.id for v in stationen[:i] if v.typ == STATION_ZEICHEN and v.satz == s.satz
+            )
     ergebnis: list[StationStatus] = []
     bisher_alles_geschafft = True  # die erste Station ist immer offen
     for station in stationen:
@@ -93,10 +122,14 @@ def station_statuses(
             geschafft = erledigt == gesamt
         elif station.typ == STATION_ZEICHEN:
             zeichen = saetze[station.satz].zeichen_der_reihen(station.reihen)
-            erledigt = sum(1 for z in zeichen if ist_gelernt(zeichen_faecher, z.zeichen))
+            erledigt = sum(1 for z in zeichen if ist_sicher(zeichen_faecher, z.zeichen))
             gesamt = len(zeichen)
             neu = sum(1 for z in zeichen if z.zeichen not in zeichen_faecher)
-            geschafft = erledigt == gesamt
+            geschafft = (
+                station.id in bestandene_tests
+                or station.id in durch_test_geschafft
+                or erledigt >= zeichen_noetig(gesamt)
+            )
         else:  # STATION_TEST
             geschafft = station.id in bestandene_tests
             erledigt, gesamt, neu = int(geschafft), 1, 0
