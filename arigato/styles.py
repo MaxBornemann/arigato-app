@@ -492,6 +492,21 @@ def css(dunkel: bool = False) -> str:
 # am Seitenanfang data-arigato-theme – darauf reagiert das CSS oben.
 THEMA_JS = r"""<script>
 const seite = window.parent.document;
+// Streamlit kennzeichnet jede Seite als Englisch (<html lang="en">). Browser mit
+// deutscher Sprache (Chrome, Edge, Handys) bieten dann an, die Seite zu „übersetzen“,
+// oder tun es automatisch. Die Übersetzung tauscht Texte im Seitenaufbau aus – danach
+// stürzt die Oberfläche mit „NotFoundError: removeChild“ ab. Deshalb: Seite als
+// Deutsch kennzeichnen und die automatische Übersetzung abschalten.
+const html = seite.documentElement;
+html.setAttribute("lang", "de");
+html.setAttribute("translate", "no");
+html.classList.add("notranslate");
+if (!seite.querySelector('meta[name="google"]')) {
+  const meta = seite.createElement("meta");
+  meta.name = "google";
+  meta.content = "notranslate";
+  seite.head.appendChild(meta);
+}
 function farbschemaPruefen() {
   const app = seite.querySelector(".stApp");
   if (!app) return;
